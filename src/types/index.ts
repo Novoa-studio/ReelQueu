@@ -56,6 +56,8 @@ export type VideoPatch = Partial<
     | "note"
     | "opened_at"
     | "viewed_at"
+    // Remis dans la file : l'horloge du « laisser filer » repart (voir isLetGo).
+    | "added_at"
   >
 >;
 

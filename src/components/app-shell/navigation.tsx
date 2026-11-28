@@ -10,6 +10,8 @@ import { useLibrary } from "@/lib/store/library";
 import { useUI } from "@/lib/store/ui";
 import { AccountAvatar } from "@/components/auth/account-sheet";
 import { quickAdd } from "@/lib/quick-add";
+import { isQueued } from "@/lib/videos";
+import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS, isActive } from "./nav-items";
 import { Logo } from "./logo";
@@ -20,10 +22,10 @@ import { Logo } from "./logo";
  * barre, sans onglet actif, pour que la coque reste prérendue.
  */
 
+/** Taille de la file « À regarder » (sans les Reels laissés filer). */
 function usePendingCount() {
-  return useLibrary((s) =>
-    s.status === "ready" ? s.videos.filter((v) => v.status === "pending").length : null,
-  );
+  const now = useNow();
+  return useLibrary((s) => (s.status === "ready" ? s.videos.filter((v) => isQueued(v, now)).length : null));
 }
 
 /* ----------------------------------------------------------------------------

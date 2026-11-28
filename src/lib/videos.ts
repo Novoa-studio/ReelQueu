@@ -68,6 +68,27 @@ export function isSeen(video: Video): boolean {
   return video.status !== "pending";
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * « Laisser filer » : un Reel resté à regarder plus de 7 jours quitte la file
+ * (consultable dans la Bibliothèque, rien n'est supprimé). La liste reste une
+ * petite sélection fraîche, pas un stock à écouler. Les favoris ne filent
+ * jamais. La même règle (7 jours) est appliquée par add_shared_video (SQL).
+ */
+export const LET_GO_AFTER_DAYS = 7;
+
+/** `now` : horloge de useNow (0 avant le montage : rien ne file pendant le prérendu). */
+export function isLetGo(video: Video, now: number): boolean {
+  if (!now || video.status !== "pending" || video.is_favorite) return false;
+  return now - Date.parse(video.added_at) > LET_GO_AFTER_DAYS * DAY_MS;
+}
+
+/** Dans la file « À regarder » : à regarder et pas encore laissé filer. */
+export function isQueued(video: Video, now: number): boolean {
+  return video.status === "pending" && !isLetGo(video, now);
+}
+
 /* ----------------------------------------------------------------------------
  * Dates
  * ------------------------------------------------------------------------- */

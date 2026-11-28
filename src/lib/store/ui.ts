@@ -12,6 +12,7 @@ export type SheetData =
 
 export type QueueSort = "added_desc" | "added_asc";
 export type ViewMode = "list" | "grid";
+export type LibraryTab = "seen" | "letgo";
 
 /**
  * Mode cinéma : visionnage plein écran, vidéo par vidéo. `ids` est figé à
@@ -53,6 +54,9 @@ interface UIState {
   /** Ouvre le menu de l'appui long sur la carte `element`. */
   openContextMenu: (videoId: string, element: HTMLElement) => void;
   closeContextMenu: () => void;
+  /** Onglet de la Bibliothèque : vidéos vues, ou laissées filer. */
+  libraryTab: LibraryTab;
+  setLibraryTab: (tab: LibraryTab) => void;
   /** Préférences d'affichage, conservées sur l'appareil. */
   queueSort: QueueSort;
   toggleQueueSort: () => void;
@@ -96,6 +100,8 @@ export const useUI = create<UIState>()(
         }));
       },
       closeContextMenu: () => set({ contextMenu: null }),
+      libraryTab: "seen",
+      setLibraryTab: (libraryTab) => set({ libraryTab }),
       queueSort: "added_desc",
       toggleQueueSort: () =>
         set((s) => ({ queueSort: s.queueSort === "added_desc" ? "added_asc" : "added_desc" })),

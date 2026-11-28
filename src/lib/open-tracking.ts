@@ -5,6 +5,7 @@ import type { Video } from "@/types";
 import { useLibrary } from "@/lib/store/library";
 import { describeVideo } from "@/lib/videos";
 import { recordOpen } from "@/lib/video-actions";
+import { addWatchTime } from "@/lib/watch-stats";
 
 /**
  * Passage automatique en « Vue » après ouverture d'un lien.
@@ -136,6 +137,7 @@ function onReturn() {
   setPending([]);
   // Retour quasi immédiat : ouverture accidentelle, la vidéo reste à regarder.
   if (away < MIN_AWAY_MS || !pending.length) return;
+  addWatchTime(away);
   void markOpenedAsViewed(pending.map((p) => p.videoId));
 }
 

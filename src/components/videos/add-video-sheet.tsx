@@ -11,7 +11,8 @@ import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
 import { useLibrary } from "@/lib/store/library";
 import { useSheetOpen, useUI } from "@/lib/store/ui";
 import { extractUrl, parseVideoUrl } from "@/lib/platforms";
-import { describeVideo, findDuplicate, formatRelativeDate } from "@/lib/videos";
+import { describeVideo, findDuplicate, formatRelativeDate, isLetGo, isQueued } from "@/lib/videos";
+import { useNow } from "@/hooks/use-now";
 import { markPending } from "@/lib/video-actions";
 import { enrichVideo } from "@/lib/enrichment";
 import { PlatformBadge } from "./platform-badge";
@@ -161,18 +162,23 @@ function AddVideoForm({ initialUrl, onDone }: { initialUrl?: string; onDone: () 
 }
 
 function DuplicateNotice({ video, onDone }: { video: Video; onDone: () => void }) {
-  const pending = video.status === "pending";
+  const now = useNow();
+  const queued = isQueued(video, now);
+  const where = queued
+    ? "Dans « À regarder »"
+    : isLetGo(video, now)
+      ? "Laissée filer"
+      : "Dans la Bibliothèque";
   return (
     <div className="flex items-start gap-2 rounded-xl bg-brand-soft px-3 py-2.5 text-foreground">
       <CircleCheck className="mt-0.5 size-4 shrink-0 text-brand" />
       <div className="min-w-0 flex-1">
         <p className="font-medium">Déjà enregistrée</p>
         <p className="text-muted-foreground">
-          {pending ? "Dans « À regarder »" : "Dans la Bibliothèque"} · ajoutée{" "}
-          {formatRelativeDate(video.added_at)}
+          {where} · ajoutée {formatRelativeDate(video.added_at)}
         </p>
       </div>
-      {!pending ? (
+      {!queued ? (
         <Button
           type="button"
           size="sm"

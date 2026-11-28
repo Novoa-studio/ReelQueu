@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Inbox, Play, Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronRight, Inbox, Play, Plus, Wind } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { DemoNotice } from "@/components/common/demo-notice";
@@ -12,7 +13,8 @@ import { AccountButton } from "@/components/auth/account-sheet";
 import { quickAdd } from "@/lib/quick-add";
 import { useLibrary } from "@/lib/store/library";
 import { useUI } from "@/lib/store/ui";
-import { pluralize, sortVideos } from "@/lib/videos";
+import { useNow } from "@/hooks/use-now";
+import { isLetGo, isQueued, LET_GO_AFTER_DAYS, pluralize, sortVideos } from "@/lib/videos";
 
 export function QueueView() {
   const status = useLibrary((s) => s.status);
@@ -20,11 +22,13 @@ export function QueueView() {
   const sort = useUI((s) => s.queueSort);
   const toggleSort = useUI((s) => s.toggleQueueSort);
   const openCinema = useUI((s) => s.openCinema);
+  const now = useNow();
 
   const queue = useMemo(
-    () => sortVideos(videos.filter((v) => v.status === "pending"), sort),
-    [videos, sort],
+    () => sortVideos(videos.filter((v) => isQueued(v, now)), sort),
+    [videos, sort, now],
   );
+  const letGoCount = useMemo(() => videos.filter((v) => isLetGo(v, now)).length, [videos, now]);
   const newestFirst = sort === "added_desc";
 
   return (
@@ -33,7 +37,7 @@ export function QueueView() {
         title="À regarder"
         subtitle={
           status !== "ready"
-            ? " "
+            ? " "
             : queue.length
               ? pluralize(queue.length, "vidéo en attente", "vidéos en attente")
               : "Aucune vidéo en attente"
@@ -85,6 +89,27 @@ export function QueueView() {
           />
         }
       />
+      {status === "ready" && letGoCount ? <LetGoFooter count={letGoCount} /> : null}
     </>
+  );
+}
+
+/** Discret : ce qui a filé reste consultable, sans faire pression sur la file. */
+function LetGoFooter({ count }: { count: number }) {
+  const setLibraryTab = useUI((s) => s.setLibraryTab);
+  return (
+    <div className="mt-6 flex justify-center">
+      <Link
+        href="/library"
+        onClick={() => setLibraryTab("letgo")}
+        className="inline-flex max-w-full items-center gap-2 rounded-full px-3 py-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <Wind className="size-4 shrink-0" />
+        <span className="truncate">
+          {pluralize(count, "Reel laissé filer", "Reels laissés filer")} · non regardés depuis {LET_GO_AFTER_DAYS} jours
+        </span>
+        <ChevronRight className="size-3.5 shrink-0" />
+      </Link>
+    </div>
   );
 }
