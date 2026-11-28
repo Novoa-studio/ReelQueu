@@ -69,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             défilement. Hauteur nulle hors zone sûre ; le mode cinéma le recouvre. */}
         <div
           aria-hidden
+          data-status-veil
           className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[calc(env(safe-area-inset-top)*1.3)] bg-background/80 backdrop-blur-xl [mask-image:linear-gradient(to_bottom,black_70%,transparent)] dark:bg-background/75"
         />
         <AuthBootstrap />
