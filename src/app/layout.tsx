@@ -38,7 +38,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "ReelQueue",
-    statusBarStyle: "default",
+    // Translucide : l'app (et l'affiche du mode cinéma) passe sous l'heure,
+    // comme Instagram. Le texte de la barre d'état est alors toujours blanc :
+    // en thème clair, un bandeau aux couleurs de la marque le rend lisible.
+    statusBarStyle: "black-translucent",
     startupImage,
   },
   formatDetection: { telephone: false },
@@ -61,6 +64,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body className="min-h-dvh">
+        {/* Derrière l'heure et la batterie (blanches) en thème clair. Hauteur nulle
+            hors app installée (Safari) et en paysage ; le mode cinéma le recouvre. */}
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[env(safe-area-inset-top)] bg-[linear-gradient(100deg,#6f7fff,#4f5de4_55%,#5b46d8)] dark:hidden"
+        />
         <AuthBootstrap />
         <ServiceWorkerRegistration />
         {children}
