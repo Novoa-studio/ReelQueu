@@ -65,27 +65,27 @@
   --muted-foreground: oklch(0.52 0.01 265);
   --accent: oklch(0.953 0.004 80);
   --accent-foreground: oklch(0.21 0.006 265);
-  --brand: oklch(0.52 0.14 268);
+  --brand: oklch(0.53 0.2 295);
   --brand-foreground: oklch(0.985 0.002 80);
-  --brand-soft: oklch(0.95 0.025 268);
+  --brand-soft: oklch(0.95 0.025 295);
   --favorite: oklch(0.75 0.15 75);
   --destructive: oklch(0.58 0.2 27);
   --border: oklch(0.915 0.005 80);
   --input: oklch(0.9 0.005 80);
-  --ring: oklch(0.62 0.1 268);
+  --ring: oklch(0.62 0.13 295);
   --platform-ink: oklch(0.3 0.02 265);
   --radius: 0.75rem;
   --shadow-card: 0 1px 2px oklch(0.2 0.01 265 / 0.05), 0 2px 8px -2px oklch(0.2 0.01 265 / 0.05);
-  --shadow-float: 0 6px 20px -4px oklch(0.35 0.12 268 / 0.45), 0 2px 6px oklch(0.2 0.01 265 / 0.12);
+  --shadow-float: 0 6px 20px -4px oklch(0.35 0.12 295 / 0.45), 0 2px 6px oklch(0.2 0.01 265 / 0.12);
 
   /* Liquid glass : réservé aux commandes flottantes (barres, boutons, feuilles). */
   --glass-tint: oklch(0.99 0.004 80 / 0.62);
   --glass-border: oklch(1 0 0 / 0.65);
   --glass-highlight: oklch(1 0 0 / 0.95);
   --glass-lowlight: oklch(0.2 0.01 265 / 0.05);
-  --glass-shadow: 0 10px 30px -10px oklch(0.3 0.06 268 / 0.28), 0 2px 8px oklch(0.2 0.01 265 / 0.06);
+  --glass-shadow: 0 10px 30px -10px oklch(0.3 0.06 295 / 0.28), 0 2px 8px oklch(0.2 0.01 265 / 0.06);
   /* Fond ambiant : halos très doux que le verre peut refléter. */
-  --ambient-a: oklch(0.72 0.12 268 / 0.16);
+  --ambient-a: oklch(0.72 0.13 295 / 0.16);
   --ambient-b: oklch(0.8 0.1 350 / 0.12);
   --ambient-c: oklch(0.85 0.08 200 / 0.1);
 }
@@ -106,14 +106,14 @@
     --muted-foreground: oklch(0.7 0.01 265);
     --accent: oklch(0.26 0.006 265);
     --accent-foreground: oklch(0.95 0.004 80);
-    --brand: oklch(0.72 0.12 268);
-    --brand-foreground: oklch(0.18 0.02 268);
-    --brand-soft: oklch(0.3 0.05 268);
+    --brand: oklch(0.72 0.15 295);
+    --brand-foreground: oklch(0.18 0.02 295);
+    --brand-soft: oklch(0.3 0.07 295);
     --favorite: oklch(0.8 0.14 80);
     --destructive: oklch(0.7 0.18 25);
     --border: oklch(1 0 0 / 9%);
     --input: oklch(1 0 0 / 14%);
-    --ring: oklch(0.6 0.1 268);
+    --ring: oklch(0.6 0.13 295);
     --platform-ink: oklch(0.82 0.01 265);
     --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3);
     --shadow-float: 0 6px 20px -4px oklch(0 0 0 / 0.6);
@@ -123,7 +123,7 @@
     --glass-highlight: oklch(1 0 0 / 0.2);
     --glass-lowlight: oklch(0 0 0 / 0.3);
     --glass-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.7), 0 2px 8px oklch(0 0 0 / 0.3);
-    --ambient-a: oklch(0.5 0.14 268 / 0.22);
+    --ambient-a: oklch(0.5 0.15 295 / 0.22);
     --ambient-b: oklch(0.5 0.12 350 / 0.14);
     --ambient-c: oklch(0.55 0.08 200 / 0.1);
   }
