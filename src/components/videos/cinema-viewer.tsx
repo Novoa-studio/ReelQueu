@@ -24,6 +24,7 @@ import { describeVideo, formatRelativeDate } from "@/lib/videos";
 import { copyLink, deleteVideo, markPending, markViewed, recordOpen, toggleFavorite } from "@/lib/video-actions";
 import { trackOpen, OPENED_VIEWED_EVENT } from "@/lib/open-tracking";
 import { useFullscreen } from "@/hooks/use-fullscreen";
+import { useDarkChrome } from "@/hooks/use-dark-chrome";
 import { cn } from "@/lib/utils";
 
 /** Durée minimale de lecture dans l'app avant le passage automatique en « Vue ». */
@@ -47,6 +48,8 @@ function coverUrl(video: Video): string | null {
 export function CinemaViewer() {
   const cinema = useUI((s) => s.cinema);
   const closeCinema = useUI((s) => s.closeCinema);
+  // Zone de l'heure en noir pendant le visionnage, même en thème clair.
+  useDarkChrome(Boolean(cinema));
 
   return (
     <DialogPrimitive.Root open={Boolean(cinema)} onOpenChange={(open) => !open && closeCinema()}>
