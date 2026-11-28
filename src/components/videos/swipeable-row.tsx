@@ -4,6 +4,7 @@ import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Check, RotateCcw, Trash } from "lucide-react";
 import type { Video } from "@/types";
 import { deleteVideo, markPending, markViewed } from "@/lib/video-actions";
+import { useUI } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 
 /** Distance minimale (px) avant de décider entre glissement horizontal et défilement. */
@@ -68,6 +69,12 @@ export function SwipeableRow({ video, children }: { video: Video; children: Reac
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     const g = gesture.current;
     if (!g || g.pointerId !== event.pointerId || g.mode === "vertical") return;
+    // Menu de l'appui long ouvert sous le doigt : plus de glissement.
+    if (useUI.getState().contextMenu) {
+      gesture.current = null;
+      if (dx !== 0) settle(0);
+      return;
+    }
     const moveX = event.clientX - g.startX;
     const moveY = event.clientY - g.startY;
 
