@@ -1,6 +1,6 @@
 /**
  * Génère les icônes de l'application à partir d'un seul dessin vectoriel
- * (le pictogramme ReelQueue : des Reels en éventail avec un bouton lecture).
+ * (le pictogramme tomoro : des Reels en éventail avec un bouton lecture).
  *
  *   npm run icons
  *
@@ -17,6 +17,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import opentype from "opentype.js";
 import sharp from "sharp";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -177,8 +178,10 @@ const SPLASH_THEMES = {
   light: {
     background: "#faf9f6",
     // [couleur, opacité] : --ambient-a/b/c
+    text: "#17181b",
+    muted: "#66696f",
     halos: [
-      ["#84a1f0", 0.16],
+      ["#ab93ed", 0.16],
       ["#efa3c7", 0.12],
       ["#8cdee2", 0.1],
     ],
@@ -186,8 +189,10 @@ const SPLASH_THEMES = {
   },
   dark: {
     background: "#0d0e11",
+    text: "#f0eeeb",
+    muted: "#9b9ea5",
     halos: [
-      ["#415cb2", 0.22],
+      ["#6b4cae", 0.22],
       ["#94436d", 0.14],
       ["#298084", 0.1],
     ],
@@ -197,13 +202,28 @@ const SPLASH_THEMES = {
 
 /** Taille de l'icône sur l'écran de démarrage, en points (comme une app native). */
 const SPLASH_ICON_PT = 112;
+const SPLASH_NAME = "tomoro";
+const SPLASH_BASELINE = "Good things can wait";
+
+/** Geist (police de l'app, licence OFL : scripts/fonts/OFL.txt), texte converti en tracés. */
+async function loadFont(file) {
+  const buffer = await readFile(join(root, "scripts/fonts", file));
+  return opentype.parse(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength));
+}
+const FONTS = { semibold: await loadFont("Geist-SemiBold.ttf"), regular: await loadFont("Geist-Regular.ttf") };
+
+/** Texte centré horizontalement sur `centerX`, ligne de base à `baselineY` (tracé SVG). */
+function textPath(font, text, size, centerX, baselineY) {
+  const width = font.getAdvanceWidth(text, size, { kerning: true });
+  return font.getPath(text, centerX - width / 2, baselineY, size, { kerning: true }).toPathData(2);
+}
 
 /**
  * @param {{ width: number, height: number, ratio: number }} screen  points CSS × densité
  * @param {keyof typeof SPLASH_THEMES} theme
  */
 function splashSvg({ width, height, ratio }, theme) {
-  const { background, halos, shadow } = SPLASH_THEMES[theme];
+  const { background, halos, shadow, text, muted } = SPLASH_THEMES[theme];
   const W = width * ratio;
   const H = height * ratio;
   // Halos : radial-gradient(55% 38% at 8% 0%), (45% 32% at 100% 12%), (60% 40% at 50% 105%)
@@ -214,7 +234,10 @@ function splashSvg({ width, height, ratio }, theme) {
   ];
   const size = SPLASH_ICON_PT * ratio;
   const x = (W - size) / 2;
-  const y = H * 0.47 - size / 2;
+  // Icône un peu au-dessus du centre, nom et baseline dessous.
+  const y = H * 0.42 - size / 2;
+  const nameBaseline = y + size + 58 * ratio;
+  const tagBaseline = nameBaseline + 32 * ratio;
   const radius = 228; // sur la grille de 1024, comme l'icône « rounded »
   const blur = 18 * ratio;
 
@@ -244,6 +267,8 @@ function splashSvg({ width, height, ratio }, theme) {
   <g transform="translate(${x} ${y}) scale(${size / 1024})">
     ${iconBody({ radius, scale: 1, id: "icon" })}
   </g>
+  <path d="${textPath(FONTS.semibold, SPLASH_NAME, 40 * ratio, W / 2, nameBaseline)}" fill="${text}"/>
+  <path d="${textPath(FONTS.regular, SPLASH_BASELINE, 17 * ratio, W / 2, tagBaseline)}" fill="${muted}"/>
 </svg>
 `;
 }

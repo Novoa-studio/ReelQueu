@@ -148,7 +148,7 @@ function AddVideoForm({ initialUrl, onDone }: { initialUrl?: string; onDone: () 
           <p className="text-muted-foreground">
             Dans Instagram : Partager › « Copier le lien ».{" "}
             <Link href="/raccourci" onClick={onDone} className="font-medium text-brand hover:underline">
-              Ou ajoute ReelQueue au menu Partager
+              Ou ajoute tomoro au menu Partager
             </Link>
           </p>
         )}

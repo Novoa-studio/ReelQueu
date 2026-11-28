@@ -25,7 +25,7 @@ export interface PlatformEmbed {
   /** Lecteur ou aperçu officiel de la plateforme. */
   url: (externalId: string) => string;
   /**
-   * Lecture possible dans ReelQueue. Faux pour Instagram : son intégration
+   * Lecture possible dans tomoro. Faux pour Instagram : son intégration
    * officielle affiche la couverture mais renvoie vers Instagram pour lire.
    */
   inline: boolean;

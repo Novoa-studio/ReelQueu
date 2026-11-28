@@ -9,7 +9,7 @@ export default function NotFound() {
       <EmptyState
         icon={Compass}
         title="Page introuvable"
-        description="Ce lien ne mène nulle part dans ReelQueue."
+        description="Ce lien ne mène nulle part dans tomoro."
         action={
           <Button asChild className="rounded-full">
             <Link href="/">Retour à la file</Link>

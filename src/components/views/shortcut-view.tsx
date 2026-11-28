@@ -110,7 +110,7 @@ export function ShortcutView() {
       const insecure = error instanceof Error && error.message === "insecure_context";
       toast.error("Impossible de créer l’adresse", {
         description: insecure
-          ? "Ouvre ReelQueue avec son adresse en https."
+          ? "Ouvre tomoro avec son adresse en https."
           : `Vérifie ta connexion et que la base est installée (supabase/setup.sql).${
               error instanceof Error && error.message ? ` Détail : ${error.message}` : ""
             }`,
@@ -145,7 +145,7 @@ export function ShortcutView() {
         <div className="flex items-start gap-3 rounded-2xl bg-brand-soft p-4 text-[15px]">
           <Zap className="mt-0.5 size-5 shrink-0 text-brand" />
           <p>
-            Ajoute un Reel en deux gestes depuis Instagram : <strong>Partager › Ajouter à ReelQueue</strong>,
+            Ajoute un Reel en deux gestes depuis Instagram : <strong>Partager › Ajouter à tomoro</strong>,
             sans ouvrir l’app. Le raccourci ne contient que deux actions.
           </p>
         </div>
@@ -153,7 +153,7 @@ export function ShortcutView() {
         <Step number={1} title="Ton adresse personnelle">
           {mode !== "supabase" ? (
             <p className="text-muted-foreground">
-              Le raccourci enregistre les vidéos sur ton compte : il faut que ReelQueue soit relié à Supabase.
+              Le raccourci enregistre les vidéos sur ton compte : il faut que tomoro soit relié à Supabase.
             </p>
           ) : (
             <>
@@ -206,7 +206,7 @@ export function ShortcutView() {
         <Step number={2} title="Crée le raccourci sur ton iPhone">
           <ol className="flex list-decimal flex-col gap-3 pl-5 marker:text-muted-foreground">
             <li>
-              Ouvre l’app <Ui>Raccourcis</Ui>, touche <Ui>+</Ui> et nomme le raccourci <Ui>Ajouter à ReelQueue</Ui>.
+              Ouvre l’app <Ui>Raccourcis</Ui>, touche <Ui>+</Ui> et nomme le raccourci <Ui>Ajouter à tomoro</Ui>.
             </li>
             <li>
               Ouvre les détails du raccourci (son nom en haut, ou <Ui>ⓘ</Ui>) et active{" "}
@@ -235,8 +235,8 @@ export function ShortcutView() {
             <Share className="mt-1 size-4 shrink-0 text-brand" />
             <span>
               Sur un Reel, touche l’avion en papier, puis <Ui>Partager…</Ui> pour ouvrir le menu de partage de
-              l’iPhone, et choisis <Ui>Ajouter à ReelQueue</Ui>. La première fois, autorise la connexion à{" "}
-              {origin ? origin.replace(/^https?:\/\//, "") : "ReelQueue"}. Une notification confirme l’ajout ;
+              l’iPhone, et choisis <Ui>Ajouter à tomoro</Ui>. La première fois, autorise la connexion à{" "}
+              {origin ? origin.replace(/^https?:\/\//, "") : "tomoro"}. Une notification confirme l’ajout ;
               un Reel déjà vu revient dans « À regarder ».
             </span>
           </p>
@@ -244,7 +244,7 @@ export function ShortcutView() {
 
         <p className="px-1 text-sm text-muted-foreground">
           Sans raccourci : dans Instagram, <strong>Copier le lien</strong>, puis touche <strong>+</strong> dans
-          ReelQueue : le lien copié est ajouté directement.
+          tomoro : le lien copié est ajouté directement.
         </p>
       </div>
     </>
