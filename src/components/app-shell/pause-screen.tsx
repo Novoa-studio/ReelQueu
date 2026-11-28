@@ -64,7 +64,7 @@ export function PauseScreen() {
           Bonne pause
         </h1>
         <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-muted-foreground">
-          Vos vidéos vous attendront. Pour quitter ReelQueue, balayez vers le haut depuis le bas de l’écran.
+          Vos vidéos vous attendront. Pour quitter tomoro, balayez vers le haut depuis le bas de l’écran.
         </p>
       </div>
       <div className="relative flex flex-col items-center gap-5">
@@ -75,7 +75,7 @@ export function PauseScreen() {
           onClick={endPause}
           className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          Revenir à ReelQueue
+          Revenir à tomoro
         </button>
       </div>
     </div>

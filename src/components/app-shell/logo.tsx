@@ -2,7 +2,7 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Pictogramme ReelQueue : des Reels en éventail avec un bouton lecture.
+ * Pictogramme tomoro : des Reels en éventail avec un bouton lecture.
  * Même dessin que l'icône de l'application (scripts/generate-icons.mjs).
  */
 export function LogoMark({ className }: { className?: string }) {
@@ -63,7 +63,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight", className)}>
       <LogoMark />
-      ReelQueue
+      tomoro
     </span>
   );
 }

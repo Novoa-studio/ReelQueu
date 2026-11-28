@@ -8,9 +8,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "ReelQueue",
-    short_name: "ReelQueue",
-    description: "Votre file d’attente pour les Reels Instagram et vidéos à regarder plus tard.",
+    name: "tomoro",
+    short_name: "tomoro",
+    description: "Good things can wait. Vos Reels, vidéos et podcasts à regarder plus tard.",
     lang: "fr",
     dir: "ltr",
     start_url: "/",

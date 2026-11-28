@@ -28,14 +28,14 @@ type RpcStatus = "added" | "duplicate" | "requeued" | "invalid_token";
 
 export async function shareVideo(token: string | null | undefined, sharedText: string): Promise<ShareResult> {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
-    return { httpStatus: 501, ok: false, status: "not_configured", message: "ReelQueue n’est pas relié à Supabase." };
+    return { httpStatus: 501, ok: false, status: "not_configured", message: "tomoro n’est pas relié à Supabase." };
   }
   if (!token) {
     return {
       httpStatus: 401,
       ok: false,
       status: "missing_token",
-      message: "Clé manquante : recopie l’adresse personnelle depuis ReelQueue › Compte › Raccourci iOS.",
+      message: "Clé manquante : recopie l’adresse personnelle depuis tomoro › Compte › Raccourci iOS.",
     };
   }
 
@@ -69,7 +69,7 @@ export async function shareVideo(token: string | null | undefined, sharedText: s
         httpStatus: 503,
         ok: false,
         status: "database_not_ready",
-        message: "Base pas encore à jour : applique les migrations Supabase de ReelQueue.",
+        message: "Base pas encore à jour : applique les migrations Supabase de tomoro.",
       };
     }
     return {
@@ -102,7 +102,7 @@ export async function shareVideo(token: string | null | undefined, sharedText: s
 
   switch (result.status) {
     case "added":
-      return { httpStatus: 200, ok: true, status: "added", message: `Ajouté à ReelQueue : ${title}` };
+      return { httpStatus: 200, ok: true, status: "added", message: `Ajouté à tomoro : ${title}` };
     case "requeued":
       return { httpStatus: 200, ok: true, status: "requeued", message: `Remis dans « À regarder » : ${title}` };
     case "duplicate":
@@ -112,7 +112,7 @@ export async function shareVideo(token: string | null | undefined, sharedText: s
         httpStatus: 401,
         ok: false,
         status: "invalid_token",
-        message: "Clé invalide ou remplacée : recrée-la dans ReelQueue › Compte › Raccourci iOS.",
+        message: "Clé invalide ou remplacée : recrée-la dans tomoro › Compte › Raccourci iOS.",
       };
     default:
       return { httpStatus: 500, ok: false, status: "server_error", message: "Réponse inattendue du serveur." };

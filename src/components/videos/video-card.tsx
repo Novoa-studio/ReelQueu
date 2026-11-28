@@ -53,7 +53,7 @@ export const VideoCard = memo(function VideoCard({
     href: video.url,
     target: "_blank",
     rel: "noopener noreferrer",
-    // Au retour dans ReelQueue, la vidéo passera en « Vue » (voir open-tracking).
+    // Au retour dans tomoro, la vidéo passera en « Vue » (voir open-tracking).
     onClick: () => trackOpen(video),
   } as const;
 

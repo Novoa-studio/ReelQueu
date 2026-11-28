@@ -31,7 +31,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/share/[token
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
-      "X-ReelQueue-Status": result.status,
+      "X-Tomoro-Status": result.status,
     },
   });
 }
