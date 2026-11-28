@@ -57,7 +57,15 @@ export const VideoCard = memo(function VideoCard({
     onClick: () => trackOpen(video),
   } as const;
 
-  const thumbnail = <VideoThumbnail video={video} className="h-[104px] w-[78px]" showPlayBadge />;
+  // Pochette carrée (podcast, musique) : affichée entière plutôt que rognée.
+  const thumbnail = (
+    <VideoThumbnail
+      video={video}
+      fit={display.isAudio ? "smart" : "cover"}
+      className="h-[104px] w-[78px]"
+      showPlayBadge
+    />
+  );
 
   return (
     <article

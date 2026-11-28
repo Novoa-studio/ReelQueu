@@ -15,6 +15,7 @@ import { AccountSheet } from "@/components/auth/account-sheet";
 import { CinemaViewer } from "@/components/videos/cinema-viewer";
 import { VideoContextMenu } from "@/components/videos/video-context-menu";
 import { WatchMilestone } from "@/components/videos/watch-milestone";
+import { PauseScreen } from "./pause-screen";
 import { backfillMetadata } from "@/lib/enrichment";
 import { initOpenTracking, resolveStaleOpens } from "@/lib/open-tracking";
 
@@ -90,6 +91,7 @@ export function ShellRuntime() {
       <CinemaViewer />
       <VideoContextMenu />
       <WatchMilestone />
+      <PauseScreen />
     </>
   );
 }

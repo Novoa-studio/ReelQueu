@@ -23,6 +23,11 @@ const KIND_HINTS: Record<string, string> = {
   video: "Vidéo détectée",
   post: "Publication détectée",
   link: "Lien enregistrable",
+  episode: "Épisode de podcast détecté",
+  track: "Titre détecté",
+  album: "Album détecté",
+  playlist: "Playlist détectée",
+  podcast: "Podcast détecté",
 };
 
 export function AddVideoSheet() {

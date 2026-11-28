@@ -52,7 +52,8 @@ function recordAttempt(id: string) {
 export function supportsMetadata(video: Video): boolean {
   const parsed = safeParseVideoUrl(video.url);
   if (!parsed) return false;
-  if (parsed.platform === "tiktok") return true;
+  // TikTok et Spotify (liens courts compris) : la page publique suffit.
+  if (parsed.platform === "tiktok" || parsed.platform === "spotify") return true;
   return ["instagram", "youtube", "vimeo"].includes(parsed.platform) && Boolean(parsed.externalId);
 }
 

@@ -242,6 +242,50 @@ const vimeo: PlatformDefinition = {
   },
 };
 
+/** Contenus Spotify reconnus (le podcast entier s'appelle « show » chez Spotify). */
+const SPOTIFY_KINDS: Record<string, VideoKind> = {
+  episode: "episode",
+  track: "track",
+  album: "album",
+  playlist: "playlist",
+  show: "podcast",
+};
+
+const spotify: PlatformDefinition = {
+  id: "spotify",
+  label: "Spotify",
+  color: "oklch(0.72 0.19 150)",
+  hosts: ["spotify.com", "spotify.link"],
+  parse(url) {
+    const host = url.hostname.toLowerCase();
+    if (host === "spotify.link") {
+      // Lien court du menu de partage : il redirige vers open.spotify.com.
+      const code = url.pathname.match(/^\/([A-Za-z0-9]+)/)?.[1];
+      if (!code) return null;
+      return {
+        kind: "link",
+        externalId: null,
+        canonicalUrl: `https://spotify.link/${code}`,
+        creator: null,
+        thumbnailUrl: null,
+      };
+    }
+    // open.spotify.com/{type}/{id}, avec /intl-fr/ ou /embed/ éventuels
+    const m = url.pathname.match(
+      /^\/(?:intl-[a-z-]+\/)?(?:embed\/)?(episode|track|album|playlist|show)\/([A-Za-z0-9]{22})/i,
+    );
+    if (!m) return null;
+    const type = m[1].toLowerCase();
+    return {
+      kind: SPOTIFY_KINDS[type],
+      externalId: m[2],
+      canonicalUrl: `https://open.spotify.com/${type}/${m[2]}`,
+      creator: null,
+      thumbnailUrl: null,
+    };
+  },
+};
+
 const other: PlatformDefinition = {
   id: "other",
   label: "Web",
@@ -256,6 +300,7 @@ export const PLATFORM_DEFINITIONS: Record<Platform, PlatformDefinition> = {
   facebook,
   x,
   vimeo,
+  spotify,
   other,
 };
 

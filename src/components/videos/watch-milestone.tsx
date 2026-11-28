@@ -6,7 +6,7 @@ import { Hourglass } from "lucide-react";
 import type { Video } from "@/types";
 import { useLibrary } from "@/lib/store/library";
 import { useUI } from "@/lib/store/ui";
-import { dayKey, lastMilestoneToday, setMilestoneToday, watchTimeToday } from "@/lib/watch-stats";
+import { dayKey, describeWatchTimeToday, lastMilestoneToday, setMilestoneToday } from "@/lib/watch-stats";
 
 /** Un rappel tous les 5 Reels regardés dans la journée. */
 const EVERY = 5;
@@ -24,8 +24,8 @@ function viewedToday(videos: Video[]): number {
  * Monté une seule fois (ShellRuntime).
  */
 export function WatchMilestone() {
-  const [shown, setShown] = useState<{ count: number; minutes: number } | null>(null);
-  const closeCinema = useUI((s) => s.closeCinema);
+  const [shown, setShown] = useState<{ count: number; time: string | null } | null>(null);
+  const startPause = useUI((s) => s.startPause);
 
   useEffect(() => {
     const initial = useLibrary.getState();
@@ -41,7 +41,7 @@ export function WatchMilestone() {
       const milestone = Math.floor(count / EVERY) * EVERY;
       if (count > previous && milestone >= EVERY && previous < milestone && milestone > lastMilestoneToday()) {
         setMilestoneToday(milestone);
-        setShown({ count, minutes: Math.round(watchTimeToday() / 60_000) });
+        setShown({ count, time: describeWatchTimeToday() });
       }
       previous = count;
     });
@@ -59,15 +59,15 @@ export function WatchMilestone() {
             Vous avez regardé {shown?.count} Reels aujourd’hui
           </DialogPrimitive.Title>
           <DialogPrimitive.Description className="mt-1.5 text-[15px] text-muted-foreground">
-            {shown && shown.minutes >= 1 ? `Environ ${shown.minutes} min passées dans Instagram. ` : null}
+            {shown?.time ? `${shown.time} ` : null}
             Une petite pause ?
           </DialogPrimitive.Description>
           <div className="mt-6 flex flex-col gap-1.5">
             <button
               type="button"
               onClick={() => {
-                closeCinema();
                 setShown(null);
+                startPause();
               }}
               className="glass-brand h-11 rounded-full text-[15px] font-semibold transition-transform active:scale-[0.98]"
             >
