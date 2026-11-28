@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import type { ParsedVideoUrl } from "@/lib/platforms";
 import { captionToTitle, decodeEntities, extractMeta, htmlToText } from "./text";
 import { EMPTY_METADATA, instagramThumbnailPath, type VideoMetadata } from "./types";
@@ -148,7 +149,36 @@ async function oembedMetadata(endpoint: string, options: { keepThumbnail: boolea
  * Point d'entrée
  * ------------------------------------------------------------------------- */
 
+type MetadataKey = Pick<ParsedVideoUrl, "platform" | "externalId" | "canonicalUrl">;
+
+/**
+ * Informations publiques d'une vidéo, avec un cache partagé par vidéo : le
+ * même Reel n'interroge Instagram qu'une fois (pour tous les utilisateurs,
+ * le raccourci et l'app), ce qui limite le risque de blocage des serveurs.
+ */
 export async function fetchVideoMetadata(parsed: ParsedVideoUrl): Promise<VideoMetadata> {
+  return cachedVideoMetadata(parsed.platform, parsed.externalId, parsed.canonicalUrl);
+}
+
+async function cachedVideoMetadata(
+  platform: ParsedVideoUrl["platform"],
+  externalId: string | null,
+  canonicalUrl: string,
+): Promise<VideoMetadata> {
+  "use cache: remote";
+  const metadata = await loadVideoMetadata({ platform, externalId, canonicalUrl });
+  if (metadata.title || metadata.creator) {
+    // Titre et compte d'une publication ne changent presque jamais.
+    cacheLife("weeks");
+  } else {
+    // Rien d'exploitable (publication privée, plateforme indisponible…) :
+    // gardé peu de temps, pour réessayer bientôt sans insister en boucle.
+    cacheLife("minutes");
+  }
+  return metadata;
+}
+
+async function loadVideoMetadata(parsed: MetadataKey): Promise<VideoMetadata> {
   const id = parsed.externalId;
   switch (parsed.platform) {
     case "instagram":

@@ -1,4 +1,5 @@
 import { FETCH_USER_AGENT } from "@/lib/metadata/server";
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/server/rate-limit";
 
 /**
  * GET /api/thumbnail/instagram/<shortcode>
@@ -14,10 +15,14 @@ const SHORTCODE = /^[A-Za-z0-9_-]{5,40}$/;
 const MAX_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_HOSTS = /(^|\.)(cdninstagram\.com|fbcdn\.net)$/;
 
+/** Miniatures demandées à Instagram par minute et par adresse IP (le CDN sert le reste). */
+const MISSES_PER_MINUTE = 300;
+
 function notFound(maxAge: number) {
   return new Response(null, {
     status: 404,
-    headers: { "Cache-Control": `public, max-age=${maxAge}` },
+    // s-maxage : le CDN garde aussi la réponse, la publication n'est pas redemandée à chaque appareil.
+    headers: { "Cache-Control": `public, max-age=${maxAge}, s-maxage=${maxAge}` },
   });
 }
 
@@ -26,6 +31,9 @@ export async function GET(request: Request, ctx: RouteContext<"/api/thumbnail/in
   // m (~320 px) pour les listes, l (~640 px) pour les affiches et le mode cinéma.
   const size = new URL(request.url).searchParams.get("size") === "l" ? "l" : "m";
   if (!SHORTCODE.test(shortcode)) return new Response(null, { status: 400 });
+  // Adresse publique (balise <img>, sans jeton) : on freine les rafales.
+  const limited = rateLimit(`thumb:${clientIp(request)}`, MISSES_PER_MINUTE, 60_000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter);
 
   let upstream: Response;
   try {
