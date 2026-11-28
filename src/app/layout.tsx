@@ -64,11 +64,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body className="min-h-dvh">
-        {/* Derrière l'heure et la batterie (blanches) en thème clair. Hauteur nulle
-            hors app installée (Safari) et en paysage ; le mode cinéma le recouvre. */}
+        {/* Derrière l'heure et la batterie (toujours blanches) : bandeau aux couleurs
+            de la marque en thème clair, voile flouté en sombre (lisible quand l'en-tête
+            se masque au défilement). Hauteur nulle hors app installée (Safari) et en
+            paysage ; le mode cinéma le recouvre. */}
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[env(safe-area-inset-top)] bg-[linear-gradient(100deg,#6f7fff,#4f5de4_55%,#5b46d8)] dark:hidden"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[env(safe-area-inset-top)] bg-[linear-gradient(100deg,#6f7fff,#4f5de4_55%,#5b46d8)] dark:h-[calc(env(safe-area-inset-top)*1.3)] dark:bg-background/75 dark:bg-none dark:backdrop-blur-xl dark:[mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
         />
         <AuthBootstrap />
         <ServiceWorkerRegistration />
