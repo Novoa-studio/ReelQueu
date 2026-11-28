@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthBootstrap } from "@/components/auth/auth-bootstrap";
+import { ServiceWorkerRegistration } from "@/components/app-shell/service-worker";
 import splashScreens from "@/lib/splash-screens.json";
 import "./globals.css";
 
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body className="min-h-dvh">
         <AuthBootstrap />
+        <ServiceWorkerRegistration />
         {children}
         <Toaster />
       </body>

@@ -39,6 +39,19 @@ const nextConfig: NextConfig = {
     REELQUEUE_SUPABASE_URL: supabaseUrl,
     REELQUEUE_SUPABASE_KEY: supabaseKey,
   },
+  async headers() {
+    return [
+      {
+        // Service worker : jamais mis en cache, pour que chaque version soit prise en compte.
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
