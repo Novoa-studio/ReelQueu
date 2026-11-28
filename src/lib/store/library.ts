@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { toast } from "sonner";
 import type { Collection, CollectionColor, CollectionPatch, Video, VideoPatch } from "@/types";
-import { createRepository, type LibraryRepository } from "@/lib/data";
+import { createRepository, type LibraryRepository, type RemoteChange } from "@/lib/data";
 import type { ParsedVideoUrl } from "@/lib/platforms";
 import type { VideoMetadata } from "@/lib/metadata/types";
 import { createId } from "@/lib/ids";
@@ -79,8 +79,84 @@ let pendingMutations = 0;
 /** Incrémenté à chaque mutation : un rechargement lancé avant est ignoré à son retour. */
 let mutationVersion = 0;
 let cacheTimer: ReturnType<typeof setTimeout> | null = null;
+/** Arrêt de l'écoute temps réel du dépôt actif. */
+let unsubscribe: (() => void) | null = null;
+let remoteTimer: ReturnType<typeof setTimeout> | null = null;
+
+const sameTime = (a: string | null, b: string | null) =>
+  a === b || (a !== null && b !== null && Date.parse(a) === Date.parse(b));
+
+/** Mêmes valeurs (hors collections, absentes des lignes reçues en temps réel). */
+function sameVideo(a: Video, b: Video) {
+  return (
+    a.url === b.url &&
+    a.title === b.title &&
+    a.thumbnail_url === b.thumbnail_url &&
+    a.creator === b.creator &&
+    a.status === b.status &&
+    a.is_favorite === b.is_favorite &&
+    a.note === b.note &&
+    sameTime(a.added_at, b.added_at) &&
+    sameTime(a.opened_at, b.opened_at) &&
+    sameTime(a.viewed_at, b.viewed_at)
+  );
+}
 
 export const useLibrary = create<LibraryState>()((set, get) => {
+  /**
+   * Vrai si le changement reçu est déjà dans l'état : écho d'une action faite
+   * ici (appliquée de façon optimiste), ou suppression d'une donnée inconnue
+   * (les suppressions temps réel ne sont pas filtrées par utilisateur).
+   */
+  function alreadyApplied(change: RemoteChange): boolean {
+    const { videos, collections } = get();
+    switch (change.table) {
+      case "videos": {
+        if (change.type === "DELETE") return !videos.some((v) => v.id === change.id);
+        const local = videos.find((v) => v.id === change.video.id);
+        return Boolean(local && sameVideo(local, change.video));
+      }
+      case "collections": {
+        if (change.type === "DELETE") return !collections.some((c) => c.id === change.id);
+        const local = collections.find((c) => c.id === change.collection.id);
+        return Boolean(local && local.name === change.collection.name && local.color === change.collection.color);
+      }
+      case "video_collections": {
+        const video = videos.find((v) => v.id === change.videoId);
+        // Vidéo inconnue : son propre ajout déclenche déjà un rechargement.
+        if (!video) return true;
+        const linked = video.collection_ids.includes(change.collectionId);
+        return change.type === "INSERT" ? linked : !linked;
+      }
+      default:
+        return false;
+    }
+  }
+
+  /** Rechargement silencieux après des changements reçus (regroupés). */
+  function scheduleRemoteRefresh(delay = 300) {
+    if (remoteTimer) clearTimeout(remoteTimer);
+    remoteTimer = setTimeout(async () => {
+      remoteTimer = null;
+      if (!repository || get().status !== "ready") return;
+      // Modification locale en cours d'enregistrement : on attend qu'elle aboutisse.
+      if (pendingMutations > 0) return scheduleRemoteRefresh(800);
+      const version = mutationVersion;
+      await fetchInto(true);
+      // Rechargement ignoré à cause d'une modification locale : on recommence.
+      if (version !== mutationVersion) scheduleRemoteRefresh(800);
+    }, delay);
+  }
+
+  function listen(repo: LibraryRepository) {
+    unsubscribe?.();
+    unsubscribe =
+      repo.subscribe?.((change) => {
+        if (repo !== repository || alreadyApplied(change)) return;
+        scheduleRemoteRefresh();
+      }) ?? null;
+  }
+
   function scheduleCacheSave() {
     if (!repository?.saveSnapshot) return;
     if (cacheTimer) clearTimeout(cacheTimer);
@@ -157,6 +233,7 @@ export const useLibrary = create<LibraryState>()((set, get) => {
       if (get().userId === userId && repository) return;
       repository = createRepository(userId);
       set({ ...EMPTY, userId });
+      listen(repository);
       await fetchInto(false);
     },
 
@@ -179,6 +256,9 @@ export const useLibrary = create<LibraryState>()((set, get) => {
     },
 
     reset() {
+      unsubscribe?.();
+      unsubscribe = null;
+      if (remoteTimer) clearTimeout(remoteTimer);
       repository = null;
       set({ ...EMPTY });
     },

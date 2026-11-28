@@ -10,6 +10,19 @@ export interface LibrarySnapshot {
 }
 
 /**
+ * Changement fait ailleurs (autre appareil, raccourci de partage), reçu en
+ * temps réel. Les lignes reçues n'ont pas leurs collections (collection_ids vide).
+ * RESYNC : la connexion a été rétablie, des changements ont pu être manqués.
+ */
+export type RemoteChange =
+  | { table: "videos"; type: "INSERT" | "UPDATE"; video: Video }
+  | { table: "videos"; type: "DELETE"; id: string }
+  | { table: "collections"; type: "INSERT" | "UPDATE"; collection: Collection }
+  | { table: "collections"; type: "DELETE"; id: string }
+  | { table: "video_collections"; type: "INSERT" | "DELETE"; videoId: string; collectionId: string }
+  | { table: null; type: "RESYNC" };
+
+/**
  * Contrat de persistance. Le store applique les changements de façon
  * optimiste puis délègue ici ; en cas d'échec il restaure l'état précédent.
  *
@@ -35,4 +48,6 @@ export interface LibraryRepository {
   clear(): Promise<void>;
   /** Met à jour le cache hors-ligne après des changements réussis (facultatif). */
   saveSnapshot?(snapshot: LibrarySnapshot): void;
+  /** Écoute les changements faits ailleurs ; renvoie la fonction d'arrêt (facultatif). */
+  subscribe?(onChange: (change: RemoteChange) => void): () => void;
 }

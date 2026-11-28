@@ -9,4 +9,4 @@ export function createRepository(userId: string): LibraryRepository {
   return supabase ? new SupabaseRepository(supabase, userId) : new LocalRepository();
 }
 
-export type { LibraryRepository, LibrarySnapshot } from "./repository";
+export type { LibraryRepository, LibrarySnapshot, RemoteChange } from "./repository";

@@ -1,4 +1,8 @@
-import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
+import type {
+  PostgrestError,
+  RealtimePostgresChangesPayload,
+  SupabaseClient,
+} from "@supabase/supabase-js";
 import {
   COLLECTION_COLORS,
   PLATFORMS,
@@ -10,7 +14,7 @@ import {
   type VideoPatch,
   type VideoStatus,
 } from "@/types";
-import type { LibraryRepository, LibrarySnapshot } from "./repository";
+import type { LibraryRepository, LibrarySnapshot, RemoteChange } from "./repository";
 import { readSnapshot, writeSnapshot, clearSnapshot } from "./snapshot-cache";
 
 /** PostgREST plafonne les réponses : on pagine pour ne jamais tronquer la bibliothèque. */
@@ -215,5 +219,59 @@ export class SupabaseRepository implements LibraryRepository {
 
   saveSnapshot(snapshot: LibrarySnapshot): void {
     writeSnapshot(this.userId, snapshot);
+  }
+
+  /**
+   * Temps réel (Supabase Realtime). La RLS filtre les ajouts et modifications ;
+   * les suppressions arrivent sans filtre, avec la seule clé primaire : le
+   * store ignore celles qui ne concernent pas ses données.
+   */
+  subscribe(onChange: (change: RemoteChange) => void): () => void {
+    let connectedOnce = false;
+    type Row = Record<string, unknown>;
+    const deletedKey = (payload: RealtimePostgresChangesPayload<Row>, key: string) =>
+      String((payload.old as Row | undefined)?.[key] ?? "");
+
+    const channel = this.supabase
+      .channel(`library:${this.userId}`)
+      .on<Row>("postgres_changes", { event: "*", schema: "public", table: "videos" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          onChange({ table: "videos", type: "DELETE", id: deletedKey(payload, "id") });
+        } else {
+          onChange({ table: "videos", type: payload.eventType, video: toVideo(payload.new as unknown as VideoRow) });
+        }
+      })
+      .on<Row>("postgres_changes", { event: "*", schema: "public", table: "collections" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          onChange({ table: "collections", type: "DELETE", id: deletedKey(payload, "id") });
+        } else {
+          onChange({
+            table: "collections",
+            type: payload.eventType,
+            collection: toCollection(payload.new as unknown as CollectionRow),
+          });
+        }
+      })
+      .on<Row>("postgres_changes", { event: "*", schema: "public", table: "video_collections" }, (payload) => {
+        if (payload.eventType === "UPDATE") return; // les liens ne sont jamais modifiés
+        const row = (payload.eventType === "DELETE" ? payload.old : payload.new) as Row;
+        onChange({
+          table: "video_collections",
+          type: payload.eventType,
+          videoId: String(row.video_id ?? ""),
+          collectionId: String(row.collection_id ?? ""),
+        });
+      })
+      .subscribe((status) => {
+        if (status !== "SUBSCRIBED") return;
+        // Reconnexion (retour au premier plan, réseau revenu) : des changements
+        // ont pu être manqués pendant la coupure.
+        if (connectedOnce) onChange({ table: null, type: "RESYNC" });
+        connectedOnce = true;
+      });
+
+    return () => {
+      void this.supabase.removeChannel(channel);
+    };
   }
 }
