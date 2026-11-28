@@ -6,6 +6,8 @@
 @custom-variant dark (@media (prefers-color-scheme: dark));
 /* Écran de faible hauteur : téléphone en paysage. */
 @custom-variant short (@media (max-height: 500px));
+/* Grand écran (tablette, ordinateur) : l'affiche du mode cinéma reste encadrée. */
+@custom-variant framed (@media (min-width: 48rem) and (min-height: 501px));
 
 @theme inline {
   --color-background: var(--background);

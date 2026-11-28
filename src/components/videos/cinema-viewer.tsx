@@ -228,9 +228,28 @@ function CinemaStage({ cinema, onClose }: { cinema: CinemaState; onClose: () => 
   );
 }
 
-function CinemaCover({ src, className }: { src: string | null; className?: string }) {
+/** Au-delà de ce rapport largeur / hauteur, l'image n'est pas une affiche verticale. */
+const PORTRAIT_MAX_RATIO = 0.7;
+
+function CinemaCover({
+  src,
+  className,
+  smart = false,
+}: {
+  src: string | null;
+  className?: string;
+  /**
+   * Affiche verticale : remplit tout le cadre (rognée sur les bords, comme
+   * Instagram). Image plus large (publication carrée, paysage) : entière,
+   * posée sur l'ambiance floutée.
+   */
+  smart?: boolean;
+}) {
   const [failed, setFailed] = useState(false);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [wideSrc, setWideSrc] = useState<string | null>(null);
   if (!src || failed) return null;
+  const wide = smart && wideSrc === src;
   return (
     // Images de plateformes tierces relayées : next/image n'apporte rien ici.
     // eslint-disable-next-line @next/next/no-img-element
@@ -240,7 +259,20 @@ function CinemaCover({ src, className }: { src: string | null; className?: strin
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={className}
+      onLoad={(event) => {
+        const img = event.currentTarget;
+        if (smart && img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight > PORTRAIT_MAX_RATIO) {
+          setWideSrc(src);
+        }
+        setLoadedSrc(src);
+      }}
+      className={cn(
+        className,
+        smart && (wide ? "object-contain" : "object-cover"),
+        // Apparition une fois le cadrage choisi (pas de saut de recadrage).
+        smart && "transition-opacity duration-300",
+        smart && loadedSrc !== src && "opacity-0",
+      )}
     />
   );
 }
@@ -253,6 +285,8 @@ function CinemaSlide({ video, active, near }: { video: Video; active: boolean; n
     ? embed.portrait
     : display.kind === "reel" || display.kind === "short" || ["instagram", "tiktok"].includes(video.platform);
   const pending = video.status === "pending";
+  /** Pas de lecteur intégré (Instagram) : l'affiche remplit tout l'écran. */
+  const fullBleed = !embed?.inline;
 
   return (
     <section
@@ -275,12 +309,30 @@ function CinemaSlide({ video, active, near }: { video: Video; active: boolean; n
       ) : null}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/90" />
 
-      {/* Média */}
-      <div className="absolute inset-0 flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)+4rem)] pb-[calc(env(safe-area-inset-bottom)+10.5rem)] short:py-3">
+      {/* Média. Lecteur intégré : encadré, pour que ses commandes restent
+          accessibles. Sinon (Instagram) : plein écran bord à bord sur
+          téléphone, comme dans Reels ; encadré sur grand écran et en paysage. */}
+      <div
+        className={cn(
+          "absolute inset-0 flex items-center justify-center",
+          fullBleed
+            ? "framed:px-4 framed:pt-[calc(env(safe-area-inset-top)+4rem)] framed:pb-[calc(env(safe-area-inset-bottom)+10.5rem)] short:py-3"
+            : "px-4 pt-[calc(env(safe-area-inset-top)+4rem)] pb-[calc(env(safe-area-inset-bottom)+10.5rem)] short:py-3",
+        )}
+      >
         <div
           className={cn(
-            "relative overflow-hidden rounded-[28px] bg-white/5 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] ring-1 ring-white/10",
-            portrait ? "aspect-[9/16] h-full max-h-[820px] max-w-full" : "aspect-video max-h-full w-full max-w-3xl",
+            "relative overflow-hidden",
+            fullBleed
+              ? [
+                  "size-full",
+                  "framed:aspect-[9/16] framed:size-auto framed:h-full framed:max-h-[820px] framed:max-w-full framed:rounded-[28px] framed:bg-white/5 framed:shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] framed:ring-1 framed:ring-white/10",
+                  "short:aspect-[9/16] short:size-auto short:h-full short:rounded-[20px] short:ring-1 short:ring-white/10",
+                ]
+              : [
+                  "rounded-[28px] bg-white/5 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85)] ring-1 ring-white/10",
+                  portrait ? "aspect-[9/16] h-full max-h-[820px] max-w-full" : "aspect-video max-h-full w-full max-w-3xl",
+                ],
           )}
         >
           {embed?.inline && active ? (
@@ -293,7 +345,15 @@ function CinemaSlide({ video, active, near }: { video: Video; active: boolean; n
               referrerPolicy="strict-origin-when-cross-origin"
             />
           ) : near ? (
-            <CinemaCover src={cover} className="absolute inset-0 size-full object-cover" />
+            <CinemaCover src={cover} smart={fullBleed} className="absolute inset-0 size-full object-cover" />
+          ) : null}
+
+          {fullBleed ? (
+            // Lisibilité de la barre du haut, du titre et des actions posés sur l'image.
+            <>
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/60 to-transparent framed:hidden short:hidden" />
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-black/90 via-black/45 to-transparent framed:hidden short:hidden" />
+            </>
           ) : null}
 
           {!embed?.inline ? (
