@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, Search } from "lucide-react";
 import { GlassIconButton } from "@/components/common/glass-button";
 import { cn } from "@/lib/utils";
+import { HideOnScrollHeader } from "./hide-on-scroll-header";
 
 interface PageHeaderProps {
   title: ReactNode;
@@ -15,6 +16,8 @@ interface PageHeaderProps {
   showSearch?: boolean;
   /** Élément placé tout à droite, après la recherche (ex. compte). */
   trailing?: ReactNode;
+  /** S'efface en faisant défiler vers le bas, revient en remontant (par défaut). */
+  hideOnScroll?: boolean;
   className?: string;
 }
 
@@ -30,10 +33,12 @@ export function PageHeader({
   children,
   showSearch = true,
   trailing,
+  hideOnScroll = true,
   className,
 }: PageHeaderProps) {
   return (
-    <header
+    <HideOnScrollHeader
+      enabled={hideOnScroll}
       className={cn(
         "sticky top-0 z-30 -mx-4 px-4 pt-[env(safe-area-inset-top)] md:-mx-8 md:px-8",
         // Voile flou dont l'opacité décroît vers le bas.
@@ -68,6 +73,6 @@ export function PageHeader({
         </div>
       </div>
       {children ? <div className="pb-3">{children}</div> : null}
-    </header>
+    </HideOnScrollHeader>
   );
 }
