@@ -54,6 +54,10 @@ interface UIState {
   /** Ouvre le menu de l'appui long sur la carte `element`. */
   openContextMenu: (videoId: string, element: HTMLElement) => void;
   closeContextMenu: () => void;
+  /** Écran « Bonne pause » (après « Faire une pause » : une app web ne peut pas se fermer). */
+  pauseScreen: boolean;
+  startPause: () => void;
+  endPause: () => void;
   /** Onglet de la Bibliothèque : vidéos vues, ou laissées filer. */
   libraryTab: LibraryTab;
   setLibraryTab: (tab: LibraryTab) => void;
@@ -100,6 +104,9 @@ export const useUI = create<UIState>()(
         }));
       },
       closeContextMenu: () => set({ contextMenu: null }),
+      pauseScreen: false,
+      startPause: () => set({ pauseScreen: true, cinema: null, sheetOpen: false, contextMenu: null }),
+      endPause: () => set({ pauseScreen: false }),
       libraryTab: "seen",
       setLibraryTab: (libraryTab) => set({ libraryTab }),
       queueSort: "added_desc",

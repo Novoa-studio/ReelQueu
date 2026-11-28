@@ -69,7 +69,7 @@ export const VideoTile = memo(function VideoTile({ video, onOpen, showStatus = f
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackOpen(video)}
-          aria-label={`Regarder « ${display.title} » dans ${display.platformLabel}`}
+          aria-label={`${display.isAudio ? "Écouter" : "Regarder"} « ${display.title} » dans ${display.platformLabel}`}
           className={pressableClass}
         >
           {visual}

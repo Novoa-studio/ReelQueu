@@ -137,7 +137,9 @@ function onReturn() {
   setPending([]);
   // Retour quasi immédiat : ouverture accidentelle, la vidéo reste à regarder.
   if (away < MIN_AWAY_MS || !pending.length) return;
-  addWatchTime(away);
+  // Temps attribué à l'app ouverte (Instagram, Spotify…), pour le rappel.
+  const opened = useLibrary.getState().videos.find((v) => v.id === pending[0].videoId);
+  addWatchTime(away, opened?.platform ?? "other");
   void markOpenedAsViewed(pending.map((p) => p.videoId));
 }
 

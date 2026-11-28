@@ -369,7 +369,7 @@ function CinemaSlide({ video, active, near }: { video: Video; active: boolean; n
                 <Play className="size-8 translate-x-0.5 fill-current" />
               </span>
               <span className="glass-dark inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold">
-                Regarder dans {display.platformLabel}
+                {display.isAudio ? "Écouter" : "Regarder"} dans {display.platformLabel}
                 <ArrowUpRight className="size-4" />
               </span>
             </a>

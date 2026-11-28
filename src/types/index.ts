@@ -10,12 +10,24 @@ export const PLATFORMS = [
   "facebook",
   "x",
   "vimeo",
+  "spotify",
   "other",
 ] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
 /** Nature du contenu, déduite de l'URL (non stockée). */
-export type VideoKind = "reel" | "short" | "video" | "post" | "link";
+export type VideoKind =
+  | "reel"
+  | "short"
+  | "video"
+  | "post"
+  | "link"
+  // Audio (Spotify)
+  | "episode"
+  | "track"
+  | "album"
+  | "playlist"
+  | "podcast";
 
 /**
  * - pending : dans la file « À regarder »

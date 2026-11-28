@@ -12,6 +12,7 @@ import { EMPTY_METADATA, instagramThumbnailPath, type VideoMetadata } from "./ty
  *   publication. On lit donc ses balises Open Graph (publiques, sans
  *   connexion), avec la page d'intégration officielle en secours.
  * - YouTube, TikTok, Vimeo : endpoints oEmbed publics officiels.
+ * - Spotify : balises Open Graph de la page publique, oEmbed en secours.
  *
  * Seules des URL construites ici à partir d'un identifiant validé sont
  * appelées : jamais l'adresse fournie par le client (pas de SSRF).
@@ -146,6 +147,64 @@ async function oembedMetadata(endpoint: string, options: { keepThumbnail: boolea
 }
 
 /* ----------------------------------------------------------------------------
+ * Spotify (épisodes de podcast, titres, albums, playlists)
+ * ------------------------------------------------------------------------- */
+
+const SPOTIFY_PAGE = /^https:\/\/(open\.spotify\.com|spotify\.link)\//;
+/** Premier segment des descriptions Spotify qui n'est pas un auteur. */
+const SPOTIFY_TYPE_WORDS = new Set(["podcast", "playlist", "album", "single", "ep", "episode", "song"]);
+const SPOTIFY_IMAGE = /^https:\/\/([a-z0-9-]+\.)?(scdn\.co|spotifycdn\.com)\//;
+
+/**
+ * og:description vaut « Rick Astley · Album · Song · 1987 », « Le podcast ·
+ * Episode » ou « Podcast · Joe Rogan · … » : l'auteur est le premier segment
+ * qui n'est pas un type de contenu.
+ */
+function spotifyCreator(description: string | null): string | null {
+  const parts = description?.split(" · ").map((p) => p.trim()) ?? [];
+  return parts.find((p) => p && !SPOTIFY_TYPE_WORDS.has(p.toLowerCase())) ?? null;
+}
+
+/**
+ * Balises Open Graph de la page publique (titre, artiste ou podcast,
+ * pochette), oEmbed officiel en secours. Les pochettes du CDN de Spotify
+ * s'affichent directement (adresses stables, sans restriction d'origine).
+ */
+async function spotifyMetadata(pageUrl: string): Promise<VideoMetadata> {
+  if (!SPOTIFY_PAGE.test(pageUrl)) return EMPTY_METADATA;
+  const page = await fetchText(pageUrl);
+  if (page) {
+    // Type d'après l'adresse finale (les liens courts spotify.link redirigent).
+    const type = page.finalUrl.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(\w+)\//)?.[1] ?? "";
+    const rawTitle = extractMeta(page.text, "og:title") ?? "";
+    // Album : « Listen to Titre - Album by Artiste | Spotify ».
+    const album = rawTitle.match(/^Listen to (.+?) - (?:Album|Single|EP|Compilation) by (.+?) \| Spotify$/i);
+    const title = clean(album?.[1] ?? rawTitle.replace(/ \| Spotify$/, ""), 140);
+    let creator: string | null;
+    if (type === "playlist") {
+      // La description d'une playlist est un texte libre : seul le compte créateur est fiable.
+      const user = extractMeta(page.text, "music:creator")?.match(/\/user\/([^/?#]+)/)?.[1];
+      creator = user === "spotify" ? "Spotify" : null;
+    } else {
+      creator =
+        clean(album?.[2], 120) ??
+        clean(extractMeta(page.text, "music:musician_description") ?? undefined, 120) ??
+        clean(spotifyCreator(extractMeta(page.text, "og:description")) ?? undefined, 120);
+    }
+    const image = extractMeta(page.text, "og:image");
+    if (title) {
+      return { title, creator, thumbnailUrl: image && SPOTIFY_IMAGE.test(image) ? image : null };
+    }
+  }
+  const data = await fetchJson<OEmbed>(`https://open.spotify.com/oembed?url=${encodeURIComponent(pageUrl)}`);
+  return {
+    title: clean(data?.title, 140),
+    creator: null,
+    thumbnailUrl: data?.thumbnail_url && SPOTIFY_IMAGE.test(data.thumbnail_url) ? data.thumbnail_url : null,
+  };
+}
+
+/* ----------------------------------------------------------------------------
  * Point d'entrée
  * ------------------------------------------------------------------------- */
 
@@ -183,6 +242,9 @@ async function loadVideoMetadata(parsed: MetadataKey): Promise<VideoMetadata> {
   switch (parsed.platform) {
     case "instagram":
       return id ? instagramMetadata(id) : EMPTY_METADATA;
+    case "spotify":
+      // Adresse reconstruite par le parseur (open.spotify.com ou spotify.link uniquement).
+      return spotifyMetadata(parsed.canonicalUrl);
     case "youtube":
       if (!id) return EMPTY_METADATA;
       return {

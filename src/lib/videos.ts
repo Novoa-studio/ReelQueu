@@ -7,6 +7,11 @@ const KIND_LABELS: Record<VideoKind, string> = {
   video: "Vidéo",
   post: "Publication",
   link: "Lien",
+  episode: "Épisode",
+  track: "Titre",
+  album: "Album",
+  playlist: "Playlist",
+  podcast: "Podcast",
 };
 
 export interface VideoDisplay {
@@ -19,6 +24,8 @@ export interface VideoDisplay {
   hostname: string;
   /** Lecteur ou aperçu officiel disponible. */
   embed: EmbedInfo | null;
+  /** Contenu audio (podcast, musique) : on l'écoute plutôt qu'on le regarde. */
+  isAudio: boolean;
 }
 
 // Les vidéos sont immuables dans le store : un WeakMap suffit à mémoriser l'affichage.
@@ -59,6 +66,7 @@ export function describeVideo(video: Video): VideoDisplay {
     kind,
     hostname,
     embed: getEmbed(video.url),
+    isAudio: video.platform === "spotify",
   };
   displayCache.set(video, display);
   return display;
