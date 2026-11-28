@@ -25,7 +25,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useUI } from "@/lib/store/ui";
-import { describeVideo } from "@/lib/videos";
+import { describeVideo, isLetGo } from "@/lib/videos";
+import { useNow } from "@/hooks/use-now";
 import { trackOpen } from "@/lib/open-tracking";
 import {
   copyLink,
@@ -54,6 +55,7 @@ export interface VideoActionItem {
 export function useVideoActionItems(video: Video, { includeOpen = false } = {}): VideoActionItem[] {
   const openSheet = useUI((s) => s.openSheet);
   const openCinema = useUI((s) => s.openCinema);
+  const now = useNow();
   const pending = video.status === "pending";
   const items: VideoActionItem[] = [];
 
@@ -69,6 +71,16 @@ export function useVideoActionItems(video: Video, { includeOpen = false } = {}):
   }
   items.push(
     { key: "cinema", label: "Mode cinéma", icon: Clapperboard, onSelect: () => openCinema([video.id], video.id) },
+  );
+  if (isLetGo(video, now)) {
+    items.push({
+      key: "requeue",
+      label: "Remettre dans la file",
+      icon: RotateCcw,
+      onSelect: () => void markPending(video),
+    });
+  }
+  items.push(
     pending
       ? { key: "viewed", label: "Marquer comme vue", icon: Check, onSelect: () => void markViewed(video) }
       : { key: "pending", label: "Remettre à regarder", icon: RotateCcw, onSelect: () => void markPending(video) },

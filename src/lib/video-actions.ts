@@ -27,14 +27,26 @@ export async function markViewed(video: Video) {
   });
 }
 
+/**
+ * Remet une vidéo (vue, ou laissée filer) dans « À regarder », en tête de
+ * file : l'horloge du « laisser filer » repart de zéro.
+ */
 export async function markPending(video: Video) {
-  const ok = await store().updateVideo(video.id, { status: "pending", viewed_at: null });
+  const ok = await store().updateVideo(video.id, {
+    status: "pending",
+    viewed_at: null,
+    added_at: new Date().toISOString(),
+  });
   if (!ok) return;
   toast("Remise dans « À regarder »", {
     action: {
       label: "Annuler",
       onClick: () =>
-        void store().updateVideo(video.id, { status: video.status, viewed_at: video.viewed_at }),
+        void store().updateVideo(video.id, {
+          status: video.status,
+          viewed_at: video.viewed_at,
+          added_at: video.added_at,
+        }),
     },
   });
 }

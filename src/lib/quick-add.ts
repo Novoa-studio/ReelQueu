@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { parseVideoUrl } from "@/lib/platforms";
 import { useLibrary } from "@/lib/store/library";
 import { useUI } from "@/lib/store/ui";
-import { describeVideo, findDuplicate } from "@/lib/videos";
+import { describeVideo, findDuplicate, isQueued } from "@/lib/videos";
 import { enrichVideo } from "@/lib/enrichment";
 import { markPending } from "@/lib/video-actions";
 
@@ -48,7 +48,8 @@ export async function quickAdd(): Promise<void> {
   const library = useLibrary.getState();
   const duplicate = findDuplicate(library.videos, link.canonicalUrl);
   if (duplicate) {
-    if (duplicate.status === "pending") {
+    // Déjà vue ou laissée filer : on la remet en tête de file.
+    if (isQueued(duplicate, Date.now())) {
       toast("Déjà dans « À regarder »", { description: describeVideo(duplicate).title });
     } else {
       await markPending(duplicate);

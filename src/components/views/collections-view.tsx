@@ -11,13 +11,15 @@ import { EmptyState } from "@/components/common/empty-state";
 import { useLibrary } from "@/lib/store/library";
 import { useUI } from "@/lib/store/ui";
 import { collectionColor } from "@/lib/collections";
-import { pluralize } from "@/lib/videos";
+import { isQueued, pluralize } from "@/lib/videos";
+import { useNow } from "@/hooks/use-now";
 
 export function CollectionsView() {
   const status = useLibrary((s) => s.status);
   const collections = useLibrary((s) => s.collections);
   const videos = useLibrary((s) => s.videos);
   const openSheet = useUI((s) => s.openSheet);
+  const now = useNow();
 
   const rows = useMemo(() => {
     const counts = new Map<string, { total: number; pending: number }>();
@@ -25,14 +27,14 @@ export function CollectionsView() {
       for (const id of video.collection_ids) {
         const entry = counts.get(id) ?? { total: 0, pending: 0 };
         entry.total += 1;
-        if (video.status === "pending") entry.pending += 1;
+        if (isQueued(video, now)) entry.pending += 1;
         counts.set(id, entry);
       }
     }
     return [...collections]
       .sort((a, b) => a.name.localeCompare(b.name, "fr"))
       .map((c) => ({ collection: c, ...(counts.get(c.id) ?? { total: 0, pending: 0 }) }));
-  }, [collections, videos]);
+  }, [collections, videos, now]);
 
   const create = () => openSheet({ type: "collection-form" });
 
