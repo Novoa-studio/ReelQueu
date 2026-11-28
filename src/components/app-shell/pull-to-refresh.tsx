@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { useLibrary } from "@/lib/store/library";
+import { useUI } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 
 /** Distance (après résistance) au-delà de laquelle relâcher actualise. */
@@ -104,6 +105,11 @@ export function PullToRefresh({ className, children }: { className?: string; chi
 
     function onMove(event: TouchEvent) {
       if (!gesture) return;
+      // Menu de l'appui long ouvert sous le doigt : le geste n'est plus à nous.
+      if (useUI.getState().contextMenu) {
+        onEnd(true);
+        return;
+      }
       const touch = event.touches[0];
       if (!touch || event.touches.length !== 1) {
         onEnd(true);

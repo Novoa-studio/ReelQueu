@@ -13,6 +13,7 @@ import { CollectionsSheet } from "@/components/videos/collections-sheet";
 import { CollectionFormSheet } from "@/components/collections/collection-form-sheet";
 import { AccountSheet } from "@/components/auth/account-sheet";
 import { CinemaViewer } from "@/components/videos/cinema-viewer";
+import { VideoContextMenu } from "@/components/videos/video-context-menu";
 import { backfillMetadata } from "@/lib/enrichment";
 import { initOpenTracking, resolveStaleOpens } from "@/lib/open-tracking";
 
@@ -86,6 +87,7 @@ export function ShellRuntime() {
       <CollectionFormSheet />
       <AccountSheet />
       <CinemaViewer />
+      <VideoContextMenu />
     </>
   );
 }

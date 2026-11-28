@@ -10,6 +10,7 @@ import { collectionColor } from "@/lib/collections";
 import { trackOpen } from "@/lib/open-tracking";
 import { useUI } from "@/lib/store/ui";
 import { useEnrichment } from "@/lib/enrichment";
+import { useLongPress } from "@/hooks/use-long-press";
 import { PlatformDot } from "./platform-badge";
 import { VideoThumbnail } from "./video-thumbnail";
 import { VideoActionsMenu } from "./video-actions-menu";
@@ -35,6 +36,8 @@ export const VideoCard = memo(function VideoCard({
 }: VideoCardProps) {
   const display = describeVideo(video);
   const openCinema = useUI((s) => s.openCinema);
+  const openContextMenu = useUI((s) => s.openContextMenu);
+  const longPress = useLongPress<HTMLElement>((element) => openContextMenu(video.id, element));
   const enriching = useEnrichment((s) => Boolean(s.pending[video.id]));
   const videoCollections = collectionsOf(video, collections);
   const seen = isSeen(video);
@@ -57,7 +60,14 @@ export const VideoCard = memo(function VideoCard({
   const thumbnail = <VideoThumbnail video={video} className="h-[104px] w-[78px]" showPlayBadge />;
 
   return (
-    <article className="flex gap-3 rounded-2xl bg-card/85 p-2.5 shadow-card ring-1 ring-border/70 group-data-[swiping=true]/swipe:bg-card dark:bg-card/75">
+    <article
+      {...longPress}
+      className={cn(
+        "flex gap-3 rounded-2xl bg-card/85 p-2.5 shadow-card ring-1 ring-border/70 group-data-[swiping=true]/swipe:bg-card dark:bg-card/75",
+        // Appui long : la carte se resserre, sans sélection de texte ni aperçu de lien iOS.
+        "transition-transform duration-300 ease-out select-none [-webkit-touch-callout:none] data-[pressing=true]:scale-[0.97]",
+      )}
+    >
       {/* Miniature : mode cinéma sur la liste en cours ; « Ouvrir » ouvre directement l'app d'origine. */}
       <button
         type="button"

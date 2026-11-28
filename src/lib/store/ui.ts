@@ -24,6 +24,17 @@ export interface CinemaState {
   key: number;
 }
 
+/**
+ * Menu contextuel de l'appui long : copie figée de la carte (aperçu, comme
+ * sur iOS) et sa position à l'écran au moment de l'appui.
+ */
+export interface ContextMenuState {
+  videoId: string;
+  rect: { x: number; y: number; width: number; height: number };
+  preview: HTMLElement;
+  key: number;
+}
+
 interface UIState {
   /**
    * Dernière feuille demandée. Elle reste renseignée pendant l'animation de
@@ -38,6 +49,10 @@ interface UIState {
   cinema: CinemaState | null;
   openCinema: (ids: string[], startId: string) => void;
   closeCinema: () => void;
+  contextMenu: ContextMenuState | null;
+  /** Ouvre le menu de l'appui long sur la carte `element`. */
+  openContextMenu: (videoId: string, element: HTMLElement) => void;
+  closeContextMenu: () => void;
   /** Préférences d'affichage, conservées sur l'appareil. */
   queueSort: QueueSort;
   toggleQueueSort: () => void;
@@ -62,6 +77,25 @@ export const useUI = create<UIState>()(
           sheetOpen: false,
         })),
       closeCinema: () => set({ cinema: null }),
+      contextMenu: null,
+      openContextMenu: (videoId, element) => {
+        const r = element.getBoundingClientRect();
+        const preview = element.cloneNode(true) as HTMLElement;
+        // Aperçu inerte : ni identifiants en double, ni éléments activables.
+        preview.removeAttribute("data-pressing");
+        preview.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+        preview.setAttribute("inert", "");
+        preview.setAttribute("aria-hidden", "true");
+        set((s) => ({
+          contextMenu: {
+            videoId,
+            rect: { x: r.left, y: r.top, width: r.width, height: r.height },
+            preview,
+            key: (s.contextMenu?.key ?? 0) + 1,
+          },
+        }));
+      },
+      closeContextMenu: () => set({ contextMenu: null }),
       queueSort: "added_desc",
       toggleQueueSort: () =>
         set((s) => ({ queueSort: s.queueSort === "added_desc" ? "added_asc" : "added_desc" })),
