@@ -457,7 +457,7 @@ function NearSlide({ video, active }: { video: Video; active: boolean }) {
             aria-pressed={video.is_favorite}
             className="size-12"
           >
-            <Star className={cn(video.is_favorite && "fill-[var(--favorite)] text-[var(--favorite)]")} />
+            <Star className={cn(video.is_favorite && "fill-white")} />
           </GlassIconButton>
           <GlassIconButton
             dark

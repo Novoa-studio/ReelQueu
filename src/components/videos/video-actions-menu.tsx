@@ -65,7 +65,7 @@ export function useVideoActionItems(video: Video, { includeOpen = false } = {}):
       label: `Ouvrir dans ${describeVideo(video).platformLabel}`,
       icon: ArrowUpRight,
       href: video.url,
-      // Au retour dans tomoro, la vidéo passera en « Vue » (voir open-tracking).
+      // Au retour dans tmrw, la vidéo passera en « Vue » (voir open-tracking).
       onSelect: () => trackOpen(video),
     });
   }

@@ -47,85 +47,86 @@
 }
 
 /*
- * Design system tomoro
- * Fond blanc cassé chaud, textes encre, un seul accent (indigo discret).
+ * Design system tmrw — noir et blanc, minimaliste.
+ * Un seul accent : noir en thème clair, blanc en thème sombre. Aucune teinte,
+ * sauf le rouge des suppressions et les pastilles des plateformes.
  */
 :root {
-  --background: oklch(0.982 0.004 80);
-  --foreground: oklch(0.21 0.006 265);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.006 265);
+  --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.006 265);
-  --primary: oklch(0.21 0.006 265);
-  --primary-foreground: oklch(0.985 0.002 80);
-  --secondary: oklch(0.953 0.004 80);
-  --secondary-foreground: oklch(0.21 0.006 265);
-  --muted: oklch(0.953 0.004 80);
-  --muted-foreground: oklch(0.52 0.01 265);
-  --accent: oklch(0.953 0.004 80);
-  --accent-foreground: oklch(0.21 0.006 265);
-  --brand: oklch(0.53 0.2 295);
-  --brand-foreground: oklch(0.985 0.002 80);
-  --brand-soft: oklch(0.95 0.025 295);
-  --favorite: oklch(0.75 0.15 75);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.145 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.52 0 0);
+  --accent: oklch(0.965 0 0);
+  --accent-foreground: oklch(0.145 0 0);
+  --brand: oklch(0.145 0 0);
+  --brand-foreground: oklch(0.985 0 0);
+  --brand-soft: oklch(0.955 0 0);
+  --favorite: oklch(0.145 0 0);
   --destructive: oklch(0.58 0.2 27);
-  --border: oklch(0.915 0.005 80);
-  --input: oklch(0.9 0.005 80);
-  --ring: oklch(0.62 0.13 295);
-  --platform-ink: oklch(0.3 0.02 265);
+  --border: oklch(0.92 0 0);
+  --input: oklch(0.9 0 0);
+  --ring: oklch(0.6 0 0);
+  --platform-ink: oklch(0.2 0 0);
   --radius: 0.75rem;
-  --shadow-card: 0 1px 2px oklch(0.2 0.01 265 / 0.05), 0 2px 8px -2px oklch(0.2 0.01 265 / 0.05);
-  --shadow-float: 0 6px 20px -4px oklch(0.35 0.12 295 / 0.45), 0 2px 6px oklch(0.2 0.01 265 / 0.12);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.05), 0 2px 8px -2px oklch(0 0 0 / 0.06);
+  --shadow-float: 0 6px 20px -4px oklch(0 0 0 / 0.25), 0 2px 6px oklch(0 0 0 / 0.1);
 
   /* Liquid glass : réservé aux commandes flottantes (barres, boutons, feuilles). */
-  --glass-tint: oklch(0.99 0.004 80 / 0.62);
-  --glass-border: oklch(1 0 0 / 0.65);
+  --glass-tint: oklch(1 0 0 / 0.72);
+  --glass-border: oklch(0 0 0 / 0.07);
   --glass-highlight: oklch(1 0 0 / 0.95);
-  --glass-lowlight: oklch(0.2 0.01 265 / 0.05);
-  --glass-shadow: 0 10px 30px -10px oklch(0.3 0.06 295 / 0.28), 0 2px 8px oklch(0.2 0.01 265 / 0.06);
-  /* Fond ambiant : halos très doux que le verre peut refléter. */
-  --ambient-a: oklch(0.72 0.13 295 / 0.16);
-  --ambient-b: oklch(0.8 0.1 350 / 0.12);
-  --ambient-c: oklch(0.85 0.08 200 / 0.1);
+  --glass-lowlight: oklch(0 0 0 / 0.04);
+  --glass-shadow: 0 10px 30px -12px oklch(0 0 0 / 0.18), 0 2px 8px oklch(0 0 0 / 0.05);
+  /* Fond ambiant : neutre (aucun halo coloré dans la DA noir et blanc). */
+  --ambient-a: oklch(1 0 0 / 0);
+  --ambient-b: oklch(1 0 0 / 0);
+  --ambient-c: oklch(1 0 0 / 0);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.165 0.005 265);
-    --foreground: oklch(0.95 0.004 80);
-    --card: oklch(0.205 0.006 265);
-    --card-foreground: oklch(0.95 0.004 80);
-    --popover: oklch(0.225 0.006 265);
-    --popover-foreground: oklch(0.95 0.004 80);
-    --primary: oklch(0.95 0.004 80);
-    --primary-foreground: oklch(0.2 0.006 265);
-    --secondary: oklch(0.26 0.006 265);
-    --secondary-foreground: oklch(0.95 0.004 80);
-    --muted: oklch(0.26 0.006 265);
-    --muted-foreground: oklch(0.7 0.01 265);
-    --accent: oklch(0.26 0.006 265);
-    --accent-foreground: oklch(0.95 0.004 80);
-    --brand: oklch(0.72 0.15 295);
-    --brand-foreground: oklch(0.18 0.02 295);
-    --brand-soft: oklch(0.3 0.07 295);
-    --favorite: oklch(0.8 0.14 80);
+    --background: oklch(0 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.18 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.2 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.985 0 0);
+    --primary-foreground: oklch(0.145 0 0);
+    --secondary: oklch(0.24 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.24 0 0);
+    --muted-foreground: oklch(0.68 0 0);
+    --accent: oklch(0.24 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --brand: oklch(0.985 0 0);
+    --brand-foreground: oklch(0.145 0 0);
+    --brand-soft: oklch(0.26 0 0);
+    --favorite: oklch(0.985 0 0);
     --destructive: oklch(0.7 0.18 25);
-    --border: oklch(1 0 0 / 9%);
-    --input: oklch(1 0 0 / 14%);
-    --ring: oklch(0.6 0.13 295);
-    --platform-ink: oklch(0.82 0.01 265);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.55 0 0);
+    --platform-ink: oklch(0.85 0 0);
     --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3);
     --shadow-float: 0 6px 20px -4px oklch(0 0 0 / 0.6);
 
-    --glass-tint: oklch(0.24 0.008 265 / 0.55);
+    --glass-tint: oklch(0.2 0 0 / 0.6);
     --glass-border: oklch(1 0 0 / 0.12);
-    --glass-highlight: oklch(1 0 0 / 0.2);
+    --glass-highlight: oklch(1 0 0 / 0.15);
     --glass-lowlight: oklch(0 0 0 / 0.3);
     --glass-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.7), 0 2px 8px oklch(0 0 0 / 0.3);
-    --ambient-a: oklch(0.5 0.15 295 / 0.22);
-    --ambient-b: oklch(0.5 0.12 350 / 0.14);
-    --ambient-c: oklch(0.55 0.08 200 / 0.1);
+    --ambient-a: oklch(0 0 0 / 0);
+    --ambient-b: oklch(0 0 0 / 0);
+    --ambient-c: oklch(0 0 0 / 0);
   }
 }
 
@@ -166,7 +167,7 @@
 
 /* Verre sombre, pour les commandes posées sur une image ou une vidéo. */
 @utility glass-dark {
-  background-color: oklch(0.18 0.01 265 / 0.38);
+  background-color: oklch(0.18 0 0 / 0.4);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid oklch(1 0 0 / 0.16);
@@ -178,7 +179,7 @@
 
 /* Bouton d'action principal en verre teinté de la couleur de la marque. */
 @utility glass-brand {
-  background-color: color-mix(in oklch, var(--brand) 82%, transparent);
+  background-color: color-mix(in oklch, var(--brand) 94%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid oklch(1 0 0 / 0.28);

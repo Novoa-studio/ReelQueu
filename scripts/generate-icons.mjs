@@ -1,6 +1,6 @@
 /**
  * Génère les icônes de l'application à partir d'un seul dessin vectoriel
- * (le pictogramme tomoro : des Reels en éventail avec un bouton lecture).
+ * (le pictogramme tmrw : des Reels en éventail avec un bouton lecture).
  *
  *   npm run icons
  *
@@ -22,76 +22,44 @@ import sharp from "sharp";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// Couleurs de l'icône : l'indigo de la marque (--brand dans globals.css), en
-// plus lumineux pour l'écran d'accueil.
-const BRAND = "#4f5de4";
-const BRAND_LIGHT = "#7686ff";
-const BRAND_DARK = "#3424ad";
-const PLAY_START = "#5a68ff";
-const PLAY_END = "#8139ee";
+// DA noir et blanc : tuile noire, cartes blanches, bouton lecture noir.
+const INK = "#0a0a0a";
+const PAPER = "#ffffff";
+/** Rappel de l'ancienne constante, pour l'ombre des écrans de démarrage et le fond opaque. */
+const BRAND_DARK = INK;
 
 /**
  * Dessin sur une grille de 1024 : des Reels en éventail (la file), la carte
- * de devant porte le bouton lecture. Fond indigo avec les halos rose et cyan de
- * l'application, cartes en verre, reflet sur le bord (style « liquid glass »).
+ * de devant porte le bouton lecture. Noir et blanc, minimaliste.
  * Le composant LogoMark (src/components/app-shell/logo.tsx) reprend ce dessin.
- * @param {{ radius: number, scale: number, id?: string }} options
+ * @param {{ radius: number, scale: number, id?: string, invert?: boolean }} options
  *   radius : arrondi du fond (0 = plein cadre, l'OS applique son propre masque)
  *   scale  : taille du pictogramme (1 = environ 62 % de la largeur)
  *   id     : préfixe des identifiants (unique si le dessin est imbriqué)
+ *   invert : tuile blanche et cartes noires (écran de démarrage sombre)
  */
-function iconBody({ radius, scale, id = "rq" }) {
+function iconBody({ radius, scale, id = "rq", invert = false }) {
   const ref = (name) => `${id}-${name}`;
-  // Reflet du bord : seulement quand on dessine nous-mêmes les coins arrondis.
+  const tile = invert ? PAPER : INK;
+  const card = invert ? INK : PAPER;
+  // Léger relief de la tuile, et reflet du bord quand on dessine les coins arrondis.
   const rim =
     radius > 0
-      ? `<rect x="5" y="5" width="1014" height="1014" rx="${radius - 5}" fill="none" stroke="url(#${ref("rim")})" stroke-width="10"/>`
+      ? `<rect x="4" y="4" width="1016" height="1016" rx="${radius - 4}" fill="none" stroke="${card}" stroke-opacity="${invert ? 0.08 : 0.14}" stroke-width="8"/>`
       : "";
   return `<defs>
-    <linearGradient id="${ref("bg")}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${BRAND_LIGHT}"/>
-      <stop offset="0.5" stop-color="${BRAND}"/>
-      <stop offset="1" stop-color="${BRAND_DARK}"/>
+    <linearGradient id="${ref("bg")}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${invert ? "#ffffff" : "#1f1f1f"}"/>
+      <stop offset="1" stop-color="${invert ? "#ececec" : tile}"/>
     </linearGradient>
-    <radialGradient id="${ref("cyan")}" cx="0" cy="0" r="0.55">
-      <stop offset="0" stop-color="#7ae8ff" stop-opacity="0.4"/>
-      <stop offset="1" stop-color="#7ae8ff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="${ref("pink")}" cx="1" cy="1" r="0.75">
-      <stop offset="0" stop-color="#ff6fb1" stop-opacity="0.65"/>
-      <stop offset="1" stop-color="#ff6fb1" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="${ref("rim")}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.6"/>
-      <stop offset="0.4" stop-color="#fff" stop-opacity="0.06"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0.2"/>
-    </linearGradient>
-    <linearGradient id="${ref("glass")}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.65"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0.2"/>
-    </linearGradient>
-    <linearGradient id="${ref("card")}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#e6e8ff"/>
-    </linearGradient>
-    <linearGradient id="${ref("play")}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${PLAY_START}"/>
-      <stop offset="1" stop-color="${PLAY_END}"/>
-    </linearGradient>
-    <filter id="${ref("blur")}" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="30"/>
-    </filter>
   </defs>
   <rect width="1024" height="1024" rx="${radius}" fill="url(#${ref("bg")})"/>
-  <rect width="1024" height="1024" rx="${radius}" fill="url(#${ref("cyan")})"/>
-  <rect width="1024" height="1024" rx="${radius}" fill="url(#${ref("pink")})"/>
   ${rim}
   <g transform="translate(512 512) scale(${0.9 * scale}) translate(-512 -520)">
-    <rect x="316" y="196" width="392" height="572" rx="106" fill="#fff" fill-opacity="0.22" transform="rotate(-13 512 900)"/>
-    <rect x="316" y="196" width="392" height="572" rx="106" fill="url(#${ref("glass")})" transform="rotate(10 512 900)"/>
-    <rect x="314" y="268" width="396" height="600" rx="110" fill="#1a1260" fill-opacity="0.55" filter="url(#${ref("blur")})"/>
-    <rect x="296" y="226" width="432" height="612" rx="114" fill="url(#${ref("card")})"/>
-    <path d="M468 452 L468 612 L607 532 Z" fill="url(#${ref("play")})" stroke="url(#${ref("play")})" stroke-width="48" stroke-linejoin="round"/>
+    <rect x="316" y="196" width="392" height="572" rx="106" fill="${card}" fill-opacity="0.22" transform="rotate(-13 512 900)"/>
+    <rect x="316" y="196" width="392" height="572" rx="106" fill="${card}" fill-opacity="0.48" transform="rotate(10 512 900)"/>
+    <rect x="296" y="226" width="432" height="612" rx="114" fill="${card}"/>
+    <path d="M468 452 L468 612 L607 532 Z" fill="${tile}" stroke="${tile}" stroke-width="48" stroke-linejoin="round"/>
   </g>`;
 }
 
@@ -176,33 +144,25 @@ await write(
 
 const SPLASH_THEMES = {
   light: {
-    background: "#faf9f6",
+    background: "#ffffff",
     // [couleur, opacité] : --ambient-a/b/c
-    text: "#17181b",
-    muted: "#66696f",
-    halos: [
-      ["#ab93ed", 0.16],
-      ["#efa3c7", 0.12],
-      ["#8cdee2", 0.1],
-    ],
-    shadow: [BRAND_DARK, 0.3],
+    text: "#0a0a0a",
+    muted: "#6e6e6e",
+    halos: [],
+    shadow: [INK, 0.18],
   },
   dark: {
-    background: "#0d0e11",
-    text: "#f0eeeb",
-    muted: "#9b9ea5",
-    halos: [
-      ["#6b4cae", 0.22],
-      ["#94436d", 0.14],
-      ["#298084", 0.1],
-    ],
-    shadow: [BRAND, 0.45], // halo lumineux plutôt qu'une ombre
+    background: "#000000",
+    text: "#fafafa",
+    muted: "#a3a3a3",
+    halos: [],
+    shadow: [PAPER, 0.12], // léger halo clair plutôt qu'une ombre
   },
 };
 
 /** Taille de l'icône sur l'écran de démarrage, en points (comme une app native). */
 const SPLASH_ICON_PT = 112;
-const SPLASH_NAME = "tomoro";
+const SPLASH_NAME = "tmrw";
 const SPLASH_BASELINE = "Good things can wait";
 
 /** Geist (police de l'app, licence OFL : scripts/fonts/OFL.txt), texte converti en tracés. */
@@ -256,7 +216,7 @@ function splashSvg({ width, height, ratio }, theme) {
     </filter>
   </defs>
   <rect width="${W}" height="${H}" fill="${background}"/>
-  ${ellipses
+  ${ellipses.slice(0, halos.length)
     .map(
       ([cx, cy, rx, ry], i) =>
         `<ellipse cx="${cx * W}" cy="${cy * H}" rx="${rx * W}" ry="${ry * H}" fill="url(#halo${i})"/>`,
@@ -265,7 +225,7 @@ function splashSvg({ width, height, ratio }, theme) {
   <rect x="${x + size * 0.08}" y="${y + size * 0.14}" width="${size * 0.84}" height="${size * 0.84}"
     rx="${(radius / 1024) * size}" fill="${shadow[0]}" fill-opacity="${shadow[1]}" filter="url(#soft)"/>
   <g transform="translate(${x} ${y}) scale(${size / 1024})">
-    ${iconBody({ radius, scale: 1, id: "icon" })}
+    ${iconBody({ radius, scale: 1, id: "icon", invert: theme === "dark" })}
   </g>
   <path d="${textPath(FONTS.semibold, SPLASH_NAME, 40 * ratio, W / 2, nameBaseline)}" fill="${text}"/>
   <path d="${textPath(FONTS.regular, SPLASH_BASELINE, 17 * ratio, W / 2, tagBaseline)}" fill="${muted}"/>

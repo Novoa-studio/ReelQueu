@@ -91,7 +91,7 @@ export const VideoTile = memo(function VideoTile({ video, onOpen, showStatus = f
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-2.5 text-white">
         <div className="mb-1 flex items-center gap-1">
           {video.is_favorite ? (
-            <Star aria-label="Favori" className="size-3.5 fill-[var(--favorite)] text-[var(--favorite)]" />
+            <Star aria-label="Favori" className="size-3.5 fill-white text-white" />
           ) : null}
           {showStatus && seen ? <Check aria-label="Vue" className="size-3.5" /> : null}
           {video.note ? <StickyNote aria-label="Note" className="size-3.5 text-white/80" /> : null}
