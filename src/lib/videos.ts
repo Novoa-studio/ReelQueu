@@ -72,6 +72,71 @@ export function describeVideo(video: Video): VideoDisplay {
   return display;
 }
 
+/* ---------------------------------------------------------------------------
+ * Sources et formats : on met en avant ce qui se regarde (ou s'écoute) en
+ * entier, plutôt que le défilement de contenus courts.
+ * ------------------------------------------------------------------------- */
+
+/** Ordre d'affichage des sources : du plus long (podcasts, vidéos) au plus court (Reels, TikTok). */
+export const PLATFORM_ORDER = [
+  "spotify",
+  "youtube",
+  "instagram",
+  "tiktok",
+  "vimeo",
+  "facebook",
+  "x",
+  "other",
+] as const satisfies readonly Platform[];
+
+/**
+ * Formats longs : vidéos YouTube et Vimeo (hors Shorts), épisodes et
+ * podcasts Spotify. La musique, les Reels et les TikTok n'en sont pas.
+ */
+export function isLongForm(video: Video): boolean {
+  const { kind } = describeVideo(video);
+  if (video.platform === "spotify") return kind === "episode" || kind === "podcast";
+  return (video.platform === "youtube" || video.platform === "vimeo") && kind === "video";
+}
+
+/** Filtre de la file : tout, formats longs, ou une source. */
+export type SourceFilter = "all" | "long" | Platform;
+
+export function matchesSource(video: Video, filter: SourceFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "long") return isLongForm(video);
+  return video.platform === filter;
+}
+
+export interface SourceCounts {
+  total: number;
+  long: number;
+  /** Sources présentes, dans l'ordre PLATFORM_ORDER, avec leur nombre de contenus. */
+  platforms: { platform: Platform; count: number }[];
+}
+
+export function countSources(videos: Video[]): SourceCounts {
+  const byPlatform = new Map<Platform, number>();
+  let long = 0;
+  for (const video of videos) {
+    byPlatform.set(video.platform, (byPlatform.get(video.platform) ?? 0) + 1);
+    if (isLongForm(video)) long += 1;
+  }
+  return {
+    total: videos.length,
+    long,
+    platforms: PLATFORM_ORDER.filter((p) => byPlatform.has(p)).map((platform) => ({
+      platform,
+      count: byPlatform.get(platform) ?? 0,
+    })),
+  };
+}
+
+/** Le filtre n'a de sens que s'il départage : plusieurs sources, ou des formats longs et courts. */
+export function hasSourceChoice({ total, long, platforms }: SourceCounts): boolean {
+  return platforms.length > 1 || (long > 0 && long < total);
+}
+
 export function isSeen(video: Video): boolean {
   return video.status !== "pending";
 }
@@ -151,6 +216,7 @@ export interface VideoQuery {
   text?: string;
   status?: StatusFilter;
   favoritesOnly?: boolean;
+  longOnly?: boolean;
   platform?: Platform | null;
   collectionId?: string | null;
 }
@@ -180,6 +246,7 @@ export function filterVideos(videos: Video[], query: VideoQuery): Video[] {
     if (query.status === "pending" && video.status !== "pending") return false;
     if (query.status === "seen" && video.status === "pending") return false;
     if (query.favoritesOnly && !video.is_favorite) return false;
+    if (query.longOnly && !isLongForm(video)) return false;
     if (query.platform && video.platform !== query.platform) return false;
     if (query.collectionId && !video.collection_ids.includes(query.collectionId)) {
       return false;
