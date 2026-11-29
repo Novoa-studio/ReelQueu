@@ -9,19 +9,36 @@ const PRESS_FEEDBACK_MS = 120;
 /** Au-delà, c'est un défilement ou un glissement, pas un appui long. */
 const MOVE_TOLERANCE = 8;
 
-/** Bloque le défilement jusqu'au lever du doigt (le menu est ouvert sous le doigt). */
+/** Libération de secours : le blocage ne doit jamais survivre au geste. */
+const HOLD_MAX_MS = 8000;
+
+/**
+ * Bloque le défilement jusqu'au lever du doigt (le menu est ouvert sous le
+ * doigt). Libéré aussi si iOS ne signale pas ce lever (app passée en
+ * arrière-plan pendant l'appui…) : sinon plus rien ne défilerait, mode
+ * cinéma compris.
+ */
 function holdTouchUntilRelease() {
   const prevent = (event: TouchEvent) => {
     if (event.cancelable) event.preventDefault();
   };
   const release = () => {
+    window.clearTimeout(timer);
     window.removeEventListener("touchmove", prevent);
-    window.removeEventListener("touchend", release);
-    window.removeEventListener("touchcancel", release);
+    window.removeEventListener("touchend", release, true);
+    window.removeEventListener("touchcancel", release, true);
+    window.removeEventListener("pointerup", release, true);
+    window.removeEventListener("pointercancel", release, true);
+    document.removeEventListener("visibilitychange", release);
   };
+  const timer = window.setTimeout(release, HOLD_MAX_MS);
   window.addEventListener("touchmove", prevent, { passive: false });
-  window.addEventListener("touchend", release);
-  window.addEventListener("touchcancel", release);
+  // Phase de capture : reçu même si un élément arrête la propagation.
+  window.addEventListener("touchend", release, true);
+  window.addEventListener("touchcancel", release, true);
+  window.addEventListener("pointerup", release, true);
+  window.addEventListener("pointercancel", release, true);
+  document.addEventListener("visibilitychange", release);
 }
 
 /**

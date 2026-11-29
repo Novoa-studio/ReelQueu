@@ -253,6 +253,12 @@ function CinemaCover({
   const [wideSrc, setWideSrc] = useState<string | null>(null);
   if (!src || failed) return null;
   const wide = smart && wideSrc === src;
+  function onLoaded(img: HTMLImageElement) {
+    if (smart && img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight > PORTRAIT_MAX_RATIO) {
+      setWideSrc(src);
+    }
+    setLoadedSrc(src);
+  }
   return (
     // Images de plateformes tierces relayées : next/image n'apporte rien ici.
     // eslint-disable-next-line @next/next/no-img-element
@@ -262,13 +268,11 @@ function CinemaCover({
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      onLoad={(event) => {
-        const img = event.currentTarget;
-        if (smart && img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight > PORTRAIT_MAX_RATIO) {
-          setWideSrc(src);
-        }
-        setLoadedSrc(src);
+      // Image déjà chargée (cache) avant l'écoute de « load » : on ne doit pas la laisser invisible.
+      ref={(img) => {
+        if (img?.complete && img.naturalWidth > 0 && loadedSrc !== src) onLoaded(img);
       }}
+      onLoad={(event) => onLoaded(event.currentTarget)}
       className={cn(
         className,
         smart && (wide ? "object-contain" : "object-cover"),
@@ -366,7 +370,7 @@ function CinemaSlide({ video, active, near }: { video: Video; active: boolean; n
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackOpen(video)}
-              className="group absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/10"
+              className="group absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/10 select-none [-webkit-touch-callout:none]"
             >
               <span className="glass-dark flex size-20 items-center justify-center rounded-full transition-transform group-active:scale-95">
                 <Play className="size-8 translate-x-0.5 fill-current" />
