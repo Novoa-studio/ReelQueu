@@ -25,12 +25,16 @@ export function useDarkChrome(active: boolean) {
       veil: veil?.style.display ?? "",
       metas: metas.map((meta) => meta.content),
     };
+    // L'app reste dessinée sous le mode cinéma alors qu'elle est invisible : on la masque
+    // (moins de mémoire graphique sur iPhone, voir [data-app-shell] dans globals.css).
+    root.dataset.cinema = "";
     root.style.backgroundColor = "#000";
     body.style.backgroundColor = "#000";
     root.style.colorScheme = "dark";
     if (veil) veil.style.display = "none";
     metas.forEach((meta) => (meta.content = "#000000"));
     return () => {
+      delete root.dataset.cinema;
       root.style.backgroundColor = previous.rootBg;
       body.style.backgroundColor = previous.bodyBg;
       root.style.colorScheme = previous.scheme;

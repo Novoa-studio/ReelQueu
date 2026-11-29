@@ -195,3 +195,9 @@
     display: none;
   }
 }
+
+/* Mode cinéma ouvert : l'app dessous est invisible (fond noir opaque) ; on cesse de la
+   dessiner pour libérer la mémoire graphique sur iPhone (voir useDarkChrome). */
+html[data-cinema] [data-app-shell] {
+  visibility: hidden;
+}
