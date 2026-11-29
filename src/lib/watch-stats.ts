@@ -40,7 +40,7 @@ function writeDaily<T>(key: string, value: T) {
   }
 }
 
-/** Temps passé hors de tomoro après l'ouverture d'un lien (voir open-tracking). */
+/** Temps passé hors de tmrw après l'ouverture d'un lien (voir open-tracking). */
 export function addWatchTime(ms: number, platform: Platform) {
   const times = readDaily<TimeByPlatform>(TIME_KEY, {});
   times[platform] = (times[platform] ?? 0) + Math.min(ms, MAX_COUNTED_AWAY_MS);
@@ -59,7 +59,7 @@ export function describeWatchTimeToday(): string | null {
     .filter((label): label is string => Boolean(label));
   const where = labels.length
     ? ` dans ${labels.length > 1 ? `${labels.slice(0, -1).join(", ")} et ${labels.at(-1)}` : labels[0]}`
-    : " hors de tomoro";
+    : " hors de tmrw";
   return `Environ ${minutes} min passées${where}.`;
 }
 

@@ -55,7 +55,7 @@ export function LoginView() {
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
           <LogoMark className="size-14 drop-shadow-sm" />
-          <h1 className="mt-4 text-[28px] leading-tight font-semibold tracking-[-0.02em]">tomoro</h1>
+          <h1 className="mt-4 text-[28px] leading-tight font-semibold tracking-[-0.02em]">tmrw</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Vos Reels à regarder plus tard, sur tous vos appareils.
           </p>

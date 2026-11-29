@@ -8,16 +8,16 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "tomoro",
-    short_name: "tomoro",
+    name: "tmrw",
+    short_name: "tmrw",
     description: "Good things can wait. Vos Reels, vidéos et podcasts à regarder plus tard.",
     lang: "fr",
     dir: "ltr",
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#faf9f6",
-    theme_color: "#faf9f6",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     categories: ["entertainment", "productivity"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

@@ -11,7 +11,7 @@ import { addWatchTime } from "@/lib/watch-stats";
  * Passage automatique en « Vue » après ouverture d'un lien.
  *
  * 1. Au clic sur « Ouvrir » : on note la vidéo et l'heure (opened_at).
- * 2. L'utilisateur quitte tomoro (visibilitychange → hidden, ou blur).
+ * 2. L'utilisateur quitte tmrw (visibilitychange → hidden, ou blur).
  * 3. À son retour (visible, ou focus) : si l'absence a duré au moins
  *    MIN_AWAY_MS, la vidéo passe en « Vue », avec « Annuler ».
  *
@@ -155,7 +155,7 @@ export function resolveStaleOpens() {
   const previous = pending.filter((p) => p.openedAt < sessionStartedAt);
   if (!previous.length) return;
   // Seules les ouvertures suivies d'un vrai départ de l'app (assez long) comptent ;
-  // les autres (lien ouvert sans quitter tomoro) sont abandonnées.
+  // les autres (lien ouvert sans quitter tmrw) sont abandonnées.
   const viewed = previous.filter(
     (p) =>
       p.leftAt !== undefined &&

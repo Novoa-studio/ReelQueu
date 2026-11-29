@@ -135,7 +135,7 @@ export function SwipeableRow({ video, children }: { video: Video; children: Reac
           aria-hidden
           className={cn(
             "absolute inset-0 flex items-center rounded-2xl px-6 text-white transition-colors",
-            revealRight && (pending ? "justify-start bg-brand" : "justify-start bg-[oklch(0.6_0.12_200)]"),
+            revealRight && (pending ? "justify-start bg-brand" : "justify-start bg-[oklch(0.45_0_0)]"),
             revealLeft && "justify-end bg-destructive",
             !armed && "opacity-80",
           )}
