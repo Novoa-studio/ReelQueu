@@ -6,15 +6,14 @@ import { Hourglass } from "lucide-react";
 import type { Video } from "@/types";
 import { useLibrary } from "@/lib/store/library";
 import { useUI } from "@/lib/store/ui";
-import { dayKey, describeWatchTimeToday, lastMilestoneToday, setMilestoneToday } from "@/lib/watch-stats";
+import { describeWatchTimeToday, lastMilestoneToday, setMilestoneToday } from "@/lib/watch-stats";
+import { isViewedToday } from "@/lib/videos";
 
 /** Un rappel tous les 5 Reels regardés dans la journée. */
 const EVERY = 5;
 
 function viewedToday(videos: Video[]): number {
-  const today = dayKey();
-  return videos.filter((v) => v.status === "viewed" && v.viewed_at && dayKey(Date.parse(v.viewed_at)) === today)
-    .length;
+  return videos.filter((v) => isViewedToday(v)).length;
 }
 
 /**

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronRight, Inbox, Play, Plus, Wind } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronRight, Eye, Inbox, Play, Plus, Wind } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { DemoNotice } from "@/components/common/demo-notice";
@@ -14,7 +14,7 @@ import { quickAdd } from "@/lib/quick-add";
 import { useLibrary } from "@/lib/store/library";
 import { useUI } from "@/lib/store/ui";
 import { useNow } from "@/hooks/use-now";
-import { isLetGo, isQueued, LET_GO_AFTER_DAYS, pluralize, sortVideos } from "@/lib/videos";
+import { isLetGo, isQueued, isViewedToday, LET_GO_AFTER_DAYS, pluralize, sortVideos } from "@/lib/videos";
 
 export function QueueView() {
   const status = useLibrary((s) => s.status);
@@ -29,6 +29,8 @@ export function QueueView() {
     [videos, sort, now],
   );
   const letGoCount = useMemo(() => videos.filter((v) => isLetGo(v, now)).length, [videos, now]);
+  // Prise de conscience : ce qui a déjà été regardé aujourd'hui (en plus des rappels).
+  const watchedToday = useMemo(() => (now ? videos.filter((v) => isViewedToday(v, now)).length : 0), [videos, now]);
   const newestFirst = sort === "added_desc";
 
   return (
@@ -45,6 +47,13 @@ export function QueueView() {
         actions={<ViewModeToggle />}
         trailing={<AccountButton className="md:hidden" />}
       >
+        {status === "ready" && watchedToday ? (
+          // Toute la largeur : « wow, j'en ai déjà regardé beaucoup aujourd'hui ».
+          <p className="mb-2.5 flex items-center gap-1.5 text-sm font-medium">
+            <Eye className="size-4 shrink-0 text-brand" />
+            {pluralize(watchedToday, "contenu regardé aujourd’hui", "contenus regardés aujourd’hui")}
+          </p>
+        ) : null}
         {status === "ready" && queue.length ? (
           <div className="flex items-center gap-2">
             {/* Mode cinéma sur toute la file : un geste par Reel, la suivante arrive au retour. */}

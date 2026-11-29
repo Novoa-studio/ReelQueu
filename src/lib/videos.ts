@@ -92,6 +92,12 @@ export function isLetGo(video: Video, now: number): boolean {
   return now - Date.parse(video.added_at) > LET_GO_AFTER_DAYS * DAY_MS;
 }
 
+/** Regardée (passée en « Vue ») aujourd'hui, jour local. Compte du rappel et de la file. */
+export function isViewedToday(video: Video, now: number = Date.now()): boolean {
+  if (video.status !== "viewed" || !video.viewed_at) return false;
+  return new Date(video.viewed_at).toDateString() === new Date(now).toDateString();
+}
+
 /** Dans la file « À regarder » : à regarder et pas encore laissé filer. */
 export function isQueued(video: Video, now: number): boolean {
   return video.status === "pending" && !isLetGo(video, now);

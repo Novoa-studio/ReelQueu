@@ -33,6 +33,11 @@ export function VideoContextMenu() {
   const menu = useUI((s) => s.contextMenu);
   const close = useUI((s) => s.closeContextMenu);
   const video = useLibrary((s) => (menu ? s.videos.find((v) => v.id === menu.videoId) : undefined));
+  // Vidéo disparue (supprimée ailleurs…) : le menu ne doit pas rester « ouvert » sans s'afficher,
+  // il désactiverait le glissement des cartes et le « tirer pour actualiser ».
+  useEffect(() => {
+    if (menu && !video) close();
+  }, [menu, video, close]);
   if (!menu || !video) return null;
   return createPortal(<Overlay key={menu.key} menu={menu} video={video} onClose={close} />, document.body);
 }
