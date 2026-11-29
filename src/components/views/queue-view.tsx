@@ -23,6 +23,7 @@ export function QueueView() {
   const toggleSort = useUI((s) => s.toggleQueueSort);
   const openCinema = useUI((s) => s.openCinema);
   const now = useNow();
+  const showTodayCount = useUI((s) => s.showTodayCount);
 
   const queue = useMemo(
     () => sortVideos(videos.filter((v) => isQueued(v, now)), sort),
@@ -47,7 +48,7 @@ export function QueueView() {
         actions={<ViewModeToggle />}
         trailing={<AccountButton className="md:hidden" />}
       >
-        {status === "ready" && watchedToday ? (
+        {status === "ready" && showTodayCount && watchedToday ? (
           // Toute la largeur : « wow, j'en ai déjà regardé beaucoup aujourd'hui ».
           <p className="mb-2.5 flex items-center gap-1.5 text-sm font-medium">
             <Eye className="size-4 shrink-0 text-brand" />

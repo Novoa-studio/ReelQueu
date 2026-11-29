@@ -38,7 +38,8 @@ export function WatchMilestone() {
         return;
       }
       const milestone = Math.floor(count / EVERY) * EVERY;
-      if (count > previous && milestone >= EVERY && previous < milestone && milestone > lastMilestoneToday()) {
+      const enabled = useUI.getState().showMilestones;
+      if (enabled && count > previous && milestone >= EVERY && previous < milestone && milestone > lastMilestoneToday()) {
         setMilestoneToday(milestone);
         setShown({ count, time: describeWatchTimeToday() });
       }
