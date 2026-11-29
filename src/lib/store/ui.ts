@@ -61,6 +61,11 @@ interface UIState {
   /** Onglet de la Bibliothèque : vidéos vues, ou laissées filer. */
   libraryTab: LibraryTab;
   setLibraryTab: (tab: LibraryTab) => void;
+  /** Réglages (Compte et réglages), conservés sur l'appareil. */
+  showMilestones: boolean;
+  setShowMilestones: (value: boolean) => void;
+  showTodayCount: boolean;
+  setShowTodayCount: (value: boolean) => void;
   /** Préférences d'affichage, conservées sur l'appareil. */
   queueSort: QueueSort;
   toggleQueueSort: () => void;
@@ -109,6 +114,10 @@ export const useUI = create<UIState>()(
       endPause: () => set({ pauseScreen: false }),
       libraryTab: "seen",
       setLibraryTab: (libraryTab) => set({ libraryTab }),
+      showMilestones: true,
+      setShowMilestones: (showMilestones) => set({ showMilestones }),
+      showTodayCount: true,
+      setShowTodayCount: (showTodayCount) => set({ showTodayCount }),
       queueSort: "added_desc",
       toggleQueueSort: () =>
         set((s) => ({ queueSort: s.queueSort === "added_desc" ? "added_asc" : "added_desc" })),
@@ -127,6 +136,8 @@ export const useUI = create<UIState>()(
       },
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({
+        showMilestones: s.showMilestones,
+        showTodayCount: s.showTodayCount,
         queueSort: s.queueSort,
         viewMode: s.viewMode,
         demoNoticeDismissed: s.demoNoticeDismissed,

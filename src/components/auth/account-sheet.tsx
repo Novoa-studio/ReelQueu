@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, CloudCheck, HardDrive, LogOut, Share } from "lucide-react";
+import { ChevronRight, CloudCheck, Eye, HardDrive, Hourglass, LogOut, Share } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
 import { useAuth } from "@/lib/store/auth";
 import { useLibrary } from "@/lib/store/library";
@@ -33,7 +34,7 @@ export function AccountSheet() {
     <ResponsiveSheet
       open={open}
       onOpenChange={(next) => !next && closeSheet()}
-      title="Compte"
+      title="Compte et réglages"
       footer={
         mode === "supabase" ? (
           <Button
@@ -81,7 +82,80 @@ export function AccountSheet() {
         </span>
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
+      <Settings />
     </ResponsiveSheet>
+  );
+}
+
+/** Réglages de l'app, enregistrés sur cet appareil. */
+function Settings() {
+  const showMilestones = useUI((s) => s.showMilestones);
+  const setShowMilestones = useUI((s) => s.setShowMilestones);
+  const showTodayCount = useUI((s) => s.showTodayCount);
+  const setShowTodayCount = useUI((s) => s.setShowTodayCount);
+  return (
+    <section aria-labelledby="settings-title" className="mt-5">
+      <h3 id="settings-title" className="px-1 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
+        Réglages
+      </h3>
+      <div className="mt-2 divide-y divide-border rounded-2xl bg-muted/70">
+        <SettingRow
+          id="setting-milestones"
+          icon={Hourglass}
+          title="Rappels tous les 5 contenus"
+          description="« Vous avez regardé 5 Reels aujourd’hui », avec une proposition de pause."
+          checked={showMilestones}
+          onChange={setShowMilestones}
+        />
+        <SettingRow
+          id="setting-today"
+          icon={Eye}
+          title="Compteur du jour"
+          description="« X contenus regardés aujourd’hui » dans À regarder."
+          checked={showTodayCount}
+          onChange={setShowTodayCount}
+        />
+      </div>
+      <p className="mt-2 px-1 text-xs text-muted-foreground">Enregistrés sur cet appareil.</p>
+    </section>
+  );
+}
+
+function SettingRow({
+  id,
+  icon: Icon,
+  title,
+  description,
+  checked,
+  onChange,
+}: {
+  id: string;
+  icon: typeof Eye;
+  title: string;
+  description: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center gap-3 px-3 py-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+        <Icon className="size-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span id={`${id}-title`} className="block font-medium">
+          {title}
+        </span>
+        <span id={`${id}-desc`} className="block text-sm text-muted-foreground">
+          {description}
+        </span>
+      </span>
+      <Switch
+        checked={checked}
+        onCheckedChange={onChange}
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-desc`}
+      />
+    </div>
   );
 }
 
@@ -107,7 +181,7 @@ export function AccountButton({ className }: { className?: string }) {
     <button
       type="button"
       onClick={() => openSheet({ type: "account" })}
-      aria-label="Compte"
+      aria-label="Compte et réglages"
       className={cn("flex size-10 items-center justify-center rounded-full", className)}
     >
       <AccountAvatar email={email} />
