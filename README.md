@@ -44,8 +44,8 @@ et données de démonstration au premier lancement (bouton « Partir de zéro »
 2. **Base** : Supabase › SQL Editor › coller [`supabase/setup.sql`](supabase/setup.sql) › Run.
    Ce fichier réunit toutes les migrations de `supabase/migrations/` dans l'ordre et peut être
    relancé sans risque (régénération : `npm run db:setup-sql`).
-3. **Adresses** : Authentication › URL Configuration : *Site URL* = `https://reelqueue.vercel.app`,
-   *Redirect URLs* = `https://reelqueue.vercel.app/**` et `http://localhost:3000/**`.
+3. **Adresses** : Authentication › URL Configuration : *Site URL* = `https://tmrwapp.vercel.app`,
+   *Redirect URLs* = `https://tmrwapp.vercel.app/**` et `http://localhost:3000/**`.
 4. **Connexion Google** (facultatif) : dans Google Cloud Console, créer un identifiant OAuth
    « Application Web » avec l'URI de redirection `https://<projet>.supabase.co/auth/v1/callback`,
    puis Supabase › Authentication › Providers › Google : activer et coller Client ID et Secret.
