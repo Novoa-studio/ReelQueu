@@ -37,6 +37,7 @@ export const VideoCard = memo(function VideoCard({
   const display = describeVideo(video);
   const openCinema = useUI((s) => s.openCinema);
   const openContextMenu = useUI((s) => s.openContextMenu);
+  const openSheet = useUI((s) => s.openSheet);
   const longPress = useLongPress<HTMLElement>((element) => openContextMenu(video.id, element));
   const enriching = useEnrichment((s) => Boolean(s.pending[video.id]));
   const videoCollections = collectionsOf(video, collections);
@@ -112,10 +113,16 @@ export const VideoCard = memo(function VideoCard({
         </h3>
 
         {video.note ? (
-          <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+          // Un toucher sur l'extrait affiche la note entière, sans la modifier.
+          <button
+            type="button"
+            onClick={() => openSheet({ type: "note", videoId: video.id, mode: "view" })}
+            aria-label={`Voir la note : ${video.note}`}
+            className="mt-1 flex max-w-full min-w-0 items-center gap-1 self-start text-left text-xs text-muted-foreground outline-none focus-visible:underline"
+          >
             <StickyNote aria-hidden className="size-3 shrink-0" />
             <span className="truncate">{video.note}</span>
-          </p>
+          </button>
         ) : null}
 
         <div className="mt-auto flex items-end gap-2 pt-1.5">

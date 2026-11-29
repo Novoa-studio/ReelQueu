@@ -8,6 +8,7 @@ import {
   Ellipsis,
   FolderPlus,
   Link as LinkIcon,
+  PencilLine,
   RotateCcw,
   Star,
   StarOff,
@@ -96,12 +97,29 @@ export function useVideoActionItems(video: Video, { includeOpen = false } = {}):
       icon: FolderPlus,
       onSelect: () => openSheet({ type: "collections", videoId: video.id }),
     },
-    {
-      key: "note",
-      label: video.note ? "Modifier la note" : "Ajouter une note",
-      icon: StickyNote,
-      onSelect: () => openSheet({ type: "note", videoId: video.id }),
-    },
+    ...(video.note
+      ? [
+          {
+            key: "note-view",
+            label: "Voir la note",
+            icon: StickyNote,
+            onSelect: () => openSheet({ type: "note", videoId: video.id, mode: "view" }),
+          },
+          {
+            key: "note",
+            label: "Modifier la note",
+            icon: PencilLine,
+            onSelect: () => openSheet({ type: "note", videoId: video.id }),
+          },
+        ]
+      : [
+          {
+            key: "note",
+            label: "Ajouter une note",
+            icon: StickyNote,
+            onSelect: () => openSheet({ type: "note", videoId: video.id }),
+          },
+        ]),
     { key: "copy", label: "Copier le lien", icon: LinkIcon, onSelect: () => void copyLink(video) },
     {
       key: "delete",
