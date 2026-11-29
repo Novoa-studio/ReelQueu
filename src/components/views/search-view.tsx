@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
-import { SearchX, Star } from "lucide-react";
-import { PLATFORMS, type Platform } from "@/types";
+import { useMemo, useState } from "react";
+import { Hourglass, SearchX, Star } from "lucide-react";
+import type { Platform } from "@/types";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { ViewModeToggle } from "@/components/common/glass-button";
 import { EmptyState } from "@/components/common/empty-state";
+import { FilterChip } from "@/components/common/filter-chip";
 import { SearchField } from "@/components/common/search-field";
 import { SegmentedControl } from "@/components/common/segmented-control";
 import { VideoList } from "@/components/videos/video-list";
@@ -15,38 +16,13 @@ import { getPlatform } from "@/lib/platforms";
 import { collectionColor } from "@/lib/collections";
 import {
   STATUS_FILTER_OPTIONS,
+  countSources,
   filterVideos,
   pluralize,
   sortVideos,
   type StatusFilter,
 } from "@/lib/videos";
 import { cn } from "@/lib/utils";
-
-function FilterChip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors",
-        active
-          ? "border-transparent bg-foreground text-background"
-          : "border-border bg-card text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 export function SearchView() {
   const status = useLibrary((s) => s.status);
@@ -56,13 +32,13 @@ export function SearchView() {
   const [text, setText] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [longOnly, setLongOnly] = useState(false);
   const [platform, setPlatform] = useState<Platform | null>(null);
   const [collectionId, setCollectionId] = useState<string | null>(null);
 
-  const platforms = useMemo(() => {
-    const present = new Set(videos.map((v) => v.platform));
-    return PLATFORMS.filter((p) => present.has(p));
-  }, [videos]);
+  // Sources de la plus longue à la plus courte (Spotify, YouTube, Instagram, TikTok…).
+  const sources = useMemo(() => countSources(videos), [videos]);
+  const platforms = sources.platforms.map((p) => p.platform);
 
   const sortedCollections = useMemo(
     () => [...collections].sort((a, b) => a.name.localeCompare(b.name, "fr")),
@@ -72,19 +48,25 @@ export function SearchView() {
   const results = useMemo(
     () =>
       sortVideos(
-        filterVideos(videos, { text, status: statusFilter, favoritesOnly, platform, collectionId }),
+        filterVideos(videos, { text, status: statusFilter, favoritesOnly, longOnly, platform, collectionId }),
         "added_desc",
       ),
-    [videos, text, statusFilter, favoritesOnly, platform, collectionId],
+    [videos, text, statusFilter, favoritesOnly, longOnly, platform, collectionId],
   );
 
   const hasFilters =
-    Boolean(text.trim()) || statusFilter !== "all" || favoritesOnly || Boolean(platform) || Boolean(collectionId);
+    Boolean(text.trim()) ||
+    statusFilter !== "all" ||
+    favoritesOnly ||
+    longOnly ||
+    Boolean(platform) ||
+    Boolean(collectionId);
 
   function reset() {
     setText("");
     setStatusFilter("all");
     setFavoritesOnly(false);
+    setLongOnly(false);
     setPlatform(null);
     setCollectionId(null);
   }
@@ -121,6 +103,11 @@ export function SearchView() {
             <FilterChip active={favoritesOnly} onClick={() => setFavoritesOnly((v) => !v)}>
               <Star className={cn("size-3.5", favoritesOnly && "fill-current")} /> Favoris
             </FilterChip>
+            {sources.long > 0 || longOnly ? (
+              <FilterChip active={longOnly} onClick={() => setLongOnly((v) => !v)}>
+                <Hourglass className="size-3.5" /> Formats longs
+              </FilterChip>
+            ) : null}
             {platforms.map((p) => (
               <FilterChip
                 key={p}
