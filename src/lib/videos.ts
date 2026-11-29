@@ -79,12 +79,13 @@ export function isSeen(video: Video): boolean {
 const DAY_MS = 86_400_000;
 
 /**
- * « Laisser filer » : un Reel resté à regarder plus de 7 jours quitte la file
+ * « Laisser filer » : un contenu resté à regarder plus de 30 jours quitte la file
  * (consultable dans la Bibliothèque, rien n'est supprimé). La liste reste une
  * petite sélection fraîche, pas un stock à écouler. Les favoris ne filent
- * jamais. La même règle (7 jours) est appliquée par add_shared_video (SQL).
+ * jamais. La même règle (30 jours) est appliquée par add_shared_video (SQL).
+ * 30 jours plutôt que 7 : un podcast ou une longue vidéo peut attendre.
  */
-export const LET_GO_AFTER_DAYS = 7;
+export const LET_GO_AFTER_DAYS = 30;
 
 /** `now` : horloge de useNow (0 avant le montage : rien ne file pendant le prérendu). */
 export function isLetGo(video: Video, now: number): boolean {

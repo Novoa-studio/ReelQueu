@@ -460,3 +460,63 @@ $$;
 alter table public.videos drop constraint if exists videos_platform_check;
 alter table public.videos add constraint videos_platform_check
   check (platform in ('instagram', 'tiktok', 'youtube', 'facebook', 'x', 'vimeo', 'spotify', 'other'));
+
+-- >>> supabase/migrations/20261129120000_let_go_30_days.sql
+
+-- « Laisser filer » : délai porté de 7 à 30 jours (un podcast ou une longue
+-- vidéo peut attendre). Même règle que LET_GO_AFTER_DAYS (src/lib/videos.ts) :
+-- partager à nouveau un contenu resté plus de 30 jours dans la file (hors
+-- favoris) le remet en tête. Remplace la fonction précédente. Idempotent.
+
+create or replace function public.add_shared_video(
+  p_token_hash    text,
+  p_url           text,
+  p_canonical_url text,
+  p_platform      text,
+  p_title         text default null,
+  p_creator       text default null,
+  p_thumbnail_url text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user     uuid;
+  v_existing public.videos%rowtype;
+  v_id       uuid;
+begin
+  select user_id into v_user from public.share_tokens where token_hash = p_token_hash;
+  if v_user is null then
+    return jsonb_build_object('status', 'invalid_token');
+  end if;
+
+  update public.share_tokens set last_used_at = now() where user_id = v_user;
+
+  select * into v_existing
+  from public.videos
+  where user_id = v_user and canonical_url = p_canonical_url;
+
+  if found then
+    if v_existing.status <> 'pending'
+       or (not v_existing.is_favorite and v_existing.added_at < now() - interval '30 days') then
+      update public.videos
+      set status = 'pending', viewed_at = null, added_at = now()
+      where id = v_existing.id;
+      return jsonb_build_object('status', 'requeued', 'id', v_existing.id, 'title', v_existing.title);
+    end if;
+    return jsonb_build_object('status', 'duplicate', 'id', v_existing.id, 'title', v_existing.title);
+  end if;
+
+  insert into public.videos (user_id, url, canonical_url, platform, title, creator, thumbnail_url)
+  values (v_user, p_url, p_canonical_url, p_platform, p_title, p_creator, p_thumbnail_url)
+  on conflict (user_id, canonical_url) do nothing
+  returning id into v_id;
+
+  if v_id is null then
+    return jsonb_build_object('status', 'duplicate');
+  end if;
+  return jsonb_build_object('status', 'added', 'id', v_id);
+end;
+$$;
