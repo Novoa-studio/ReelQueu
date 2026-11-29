@@ -29,15 +29,15 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "tmrw",
-    template: "%s · tmrw",
+    default: "tmrw.",
+    template: "%s · tmrw.",
   },
   description:
     "Good things can wait. Vos Reels, vidéos et podcasts à regarder plus tard.",
-  applicationName: "tmrw",
+  applicationName: "tmrw.",
   appleWebApp: {
     capable: true,
-    title: "tmrw",
+    title: "tmrw.",
     // Par défaut : iOS adapte l'heure au thème (noire en clair, blanche en
     // sombre) et, sur les versions récentes, fait passer l'app sous l'heure.
     // En mode cinéma, la couleur de thème passe au noir (useDarkChrome).

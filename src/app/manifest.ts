@@ -8,8 +8,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "tmrw",
-    short_name: "tmrw",
+    name: "tmrw.",
+    short_name: "tmrw.",
     description: "Good things can wait. Vos Reels, vidéos et podcasts à regarder plus tard.",
     lang: "fr",
     dir: "ltr",

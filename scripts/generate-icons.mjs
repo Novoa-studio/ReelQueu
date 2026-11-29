@@ -162,7 +162,7 @@ const SPLASH_THEMES = {
 
 /** Taille de l'icône sur l'écran de démarrage, en points (comme une app native). */
 const SPLASH_ICON_PT = 112;
-const SPLASH_NAME = "tmrw";
+const SPLASH_NAME = "tmrw.";
 const SPLASH_BASELINE = "Good things can wait";
 
 /** Geist (police de l'app, licence OFL : scripts/fonts/OFL.txt), texte converti en tracés. */
