@@ -5,7 +5,8 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 export type SheetData =
   | { type: "add"; initialUrl?: string }
-  | { type: "note"; videoId: string }
+  /** `view` : lecture seule (« Voir la note ») ; sinon, saisie. */
+  | { type: "note"; videoId: string; mode?: "view" | "edit" }
   | { type: "collections"; videoId: string }
   | { type: "collection-form"; collectionId?: string }
   | { type: "account" };
@@ -46,6 +47,8 @@ interface UIState {
   sheetOpen: boolean;
   sheetKey: number;
   openSheet: (sheet: SheetData) => void;
+  /** Change la feuille ouverte sans la rouvrir (ex. note : lecture → saisie). */
+  updateSheet: (sheet: SheetData) => void;
   closeSheet: () => void;
   cinema: CinemaState | null;
   openCinema: (ids: string[], startId: string) => void;
@@ -82,6 +85,7 @@ export const useUI = create<UIState>()(
       sheetOpen: false,
       sheetKey: 0,
       openSheet: (sheet) => set((s) => ({ sheet, sheetOpen: true, sheetKey: s.sheetKey + 1 })),
+      updateSheet: (sheet) => set({ sheet }),
       closeSheet: () => set({ sheetOpen: false }),
       cinema: null,
       openCinema: (ids, startId) =>

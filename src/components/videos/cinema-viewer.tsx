@@ -307,6 +307,8 @@ function CinemaSlide({ video, active, near }: { video: Video; active: boolean; n
 
 function NearSlide({ video, active }: { video: Video; active: boolean }) {
   const [coverWide, setCoverWide] = useState(false);
+  /** Note dépliée en entier (un toucher sur l'extrait), sans passer en saisie. */
+  const [noteOpen, setNoteOpen] = useState(false);
   const display = describeVideo(video);
   const embed = display.embed;
   const cover = coverUrl(video);
@@ -442,10 +444,26 @@ function NearSlide({ video, active }: { video: Video; active: boolean }) {
             {[video.creator, `ajoutée ${formatRelativeDate(video.added_at)}`].filter(Boolean).join(" · ")}
           </p>
           {video.note ? (
-            <p className="mt-2 flex max-w-full items-start gap-1.5 text-sm text-white/80">
+            <button
+              type="button"
+              onClick={() => setNoteOpen((v) => !v)}
+              aria-expanded={noteOpen}
+              aria-label={noteOpen ? "Replier la note" : "Afficher toute la note"}
+              className="mt-2 flex max-w-full items-start gap-1.5 text-left text-sm text-white/80 outline-none"
+            >
               <StickyNote className="mt-0.5 size-3.5 shrink-0" />
-              <span className="line-clamp-2">{video.note}</span>
-            </p>
+              <span
+                data-testid="cinema-note"
+                className={cn(
+                  "min-w-0 break-words",
+                  noteOpen
+                    ? "max-h-[35dvh] overflow-y-auto overscroll-contain whitespace-pre-wrap text-white/90"
+                    : "line-clamp-2",
+                )}
+              >
+                {video.note}
+              </span>
+            </button>
           ) : null}
         </div>
 
