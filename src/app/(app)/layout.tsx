@@ -9,7 +9,7 @@ import { PullToRefresh } from "@/components/app-shell/pull-to-refresh";
  */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-dvh">
+    <div data-app-shell className="relative flex min-h-dvh">
       {/* Fond ambiant : halos très doux que le verre des commandes reflète. */}
       <div
         aria-hidden

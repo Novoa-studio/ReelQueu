@@ -238,6 +238,7 @@ function CinemaCover({
   src,
   className,
   smart = false,
+  onWide,
 }: {
   src: string | null;
   className?: string;
@@ -247,6 +248,8 @@ function CinemaCover({
    * posée sur l'ambiance floutée.
    */
   smart?: boolean;
+  /** Prévenu quand l'image est plus large qu'une affiche verticale (fond flou alors visible). */
+  onWide?: (wide: boolean) => void;
 }) {
   const [failed, setFailed] = useState(false);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -254,9 +257,9 @@ function CinemaCover({
   if (!src || failed) return null;
   const wide = smart && wideSrc === src;
   function onLoaded(img: HTMLImageElement) {
-    if (smart && img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight > PORTRAIT_MAX_RATIO) {
-      setWideSrc(src);
-    }
+    const isWide = img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight > PORTRAIT_MAX_RATIO;
+    if (smart && isWide) setWideSrc(src);
+    onWide?.(isWide);
     setLoadedSrc(src);
   }
   return (
@@ -284,7 +287,26 @@ function CinemaCover({
   );
 }
 
+/**
+ * Seules la vidéo à l'écran et ses voisines sont construites ; les autres ne
+ * sont que des emplacements (accroche du défilement). Sur iPhone, des dizaines
+ * d'effets de verre et d'images floutées saturaient la mémoire et faisaient
+ * planter la page (« Un problème récurrent est survenu »).
+ */
 function CinemaSlide({ video, active, near }: { video: Video; active: boolean; near: boolean }) {
+  if (!near) {
+    return (
+      <section
+        aria-label={describeVideo(video).title}
+        className="relative h-full w-full snap-start snap-always bg-black"
+      />
+    );
+  }
+  return <NearSlide video={video} active={active} />;
+}
+
+function NearSlide({ video, active }: { video: Video; active: boolean }) {
+  const [coverWide, setCoverWide] = useState(false);
   const display = describeVideo(video);
   const embed = display.embed;
   const cover = coverUrl(video);
@@ -300,20 +322,25 @@ function CinemaSlide({ video, active, near }: { video: Video; active: boolean; n
       aria-label={display.title}
       className="relative h-full w-full snap-start snap-always overflow-hidden"
     >
-      {/* Ambiance : la couverture, très floutée, remplit l'écran. */}
-      {near ? (
-        cover ? (
+      {/* Ambiance : la couverture, très floutée, remplit l'écran. Coûteuse en mémoire :
+          seulement pour la vidéo à l'écran, et jamais derrière une affiche verticale
+          qui couvre déjà tout l'écran du téléphone. */}
+      {cover ? (
+        active ? (
           <CinemaCover
             src={cover}
-            className="absolute inset-0 size-full scale-125 object-cover opacity-60 blur-3xl saturate-150"
+            className={cn(
+              "absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl",
+              fullBleed && !coverWide && "hidden framed:block short:block",
+            )}
           />
-        ) : (
-          <div
-            className="absolute inset-0 opacity-70"
-            style={{ backgroundImage: `radial-gradient(70% 50% at 50% 40%, ${display.platformColor}, transparent 75%)` }}
-          />
-        )
-      ) : null}
+        ) : null
+      ) : (
+        <div
+          className="absolute inset-0 opacity-70"
+          style={{ backgroundImage: `radial-gradient(70% 50% at 50% 40%, ${display.platformColor}, transparent 75%)` }}
+        />
+      )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/90" />
 
       {/* Média. Lecteur intégré : encadré, pour que ses commandes restent
@@ -351,9 +378,14 @@ function CinemaSlide({ video, active, near }: { video: Video; active: boolean; n
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
             />
-          ) : near ? (
-            <CinemaCover src={cover} smart={fullBleed} className="absolute inset-0 size-full object-cover" />
-          ) : null}
+          ) : (
+            <CinemaCover
+              src={cover}
+              smart={fullBleed}
+              onWide={setCoverWide}
+              className="absolute inset-0 size-full object-cover"
+            />
+          )}
 
           {fullBleed ? (
             // Lisibilité de la barre du haut, du titre et des actions posés sur l'image.
