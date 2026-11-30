@@ -137,6 +137,11 @@ export function hasSourceChoice({ total, long, platforms }: SourceCounts): boole
   return platforms.length > 1 || (long > 0 && long < total);
 }
 
+/** Une note saisie (pas seulement des espaces). */
+export function hasNote(video: Video): boolean {
+  return Boolean(video.note?.trim());
+}
+
 export function isSeen(video: Video): boolean {
   return video.status !== "pending";
 }
