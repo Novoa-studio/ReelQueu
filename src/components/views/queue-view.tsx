@@ -71,11 +71,14 @@ export function QueueView() {
         trailing={<AccountButton className="md:hidden" />}
       >
         {status === "ready" && showTodayCount && watchedToday ? (
-          // Toute la largeur : « wow, j'en ai déjà regardé beaucoup aujourd'hui ».
-          <p className="mb-2.5 flex items-center gap-1.5 text-sm font-medium">
+          // Toute la largeur : « wow, j'en ai déjà regardé beaucoup aujourd'hui ». Mène au bilan de la semaine.
+          <Link href="/recap" className="mb-2.5 flex w-fit max-w-full items-center gap-1.5 text-sm font-medium">
             <Eye className="size-4 shrink-0 text-brand" />
-            {pluralize(watchedToday, "contenu regardé aujourd’hui", "contenus regardés aujourd’hui")}
-          </p>
+            <span className="truncate">
+              {pluralize(watchedToday, "contenu regardé aujourd’hui", "contenus regardés aujourd’hui")}
+            </span>
+            <ChevronRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+          </Link>
         ) : null}
         {status === "ready" && queue.length ? (
           <div className="flex items-center gap-2">

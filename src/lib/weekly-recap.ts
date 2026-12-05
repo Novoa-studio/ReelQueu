@@ -30,20 +30,14 @@ export function weekOf(time: number, offset = 0): Week {
   return { start, end: d.getTime(), key: dayKey(start) };
 }
 
-/**
- * Semaine dont on propose le bilan : le dimanche, celle qui s'achève ; le
- * lundi, celle qui vient de finir. Les autres jours, rien.
- */
-export function recapWeekToOffer(now: number): Week | null {
-  const day = new Date(now).getDay();
-  if (day === 0) return weekOf(now);
-  if (day === 1) return weekOf(now, -1);
-  return null;
-}
-
-/** Décalage par défaut de la page bilan : le lundi, la semaine écoulée. */
+/** Décalage par défaut du bilan : la semaine en cours, sauf le lundi (la semaine écoulée). */
 export function defaultRecapOffset(now: number): number {
   return new Date(now).getDay() === 1 ? -1 : 0;
+}
+
+/** Semaine présentée par défaut (carte de la file, page bilan). */
+export function recapWeekToShow(now: number): Week {
+  return weekOf(now, defaultRecapOffset(now));
 }
 
 export interface WeeklyRecap {
