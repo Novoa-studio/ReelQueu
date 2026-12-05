@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, Search } from "lucide-react";
 import { GlassIconButton } from "@/components/common/glass-button";
+import { AccountButton } from "@/components/auth/account-sheet";
 import { cn } from "@/lib/utils";
 import { HideOnScrollHeader } from "./hide-on-scroll-header";
 
@@ -14,8 +15,8 @@ interface PageHeaderProps {
   children?: ReactNode;
   /** Affiche le raccourci de recherche globale (mobile). */
   showSearch?: boolean;
-  /** Élément placé tout à droite, après la recherche (ex. compte). */
-  trailing?: ReactNode;
+  /** Compte et réglages, tout à droite (mobile ; sur ordinateur, dans la barre latérale). */
+  account?: boolean;
   /** S'efface en faisant défiler vers le bas, revient en remontant (par défaut). */
   hideOnScroll?: boolean;
   className?: string;
@@ -32,7 +33,7 @@ export function PageHeader({
   back,
   children,
   showSearch = true,
-  trailing,
+  account = false,
   hideOnScroll = true,
   className,
 }: PageHeaderProps) {
@@ -69,7 +70,7 @@ export function PageHeader({
               </Link>
             </GlassIconButton>
           ) : null}
-          {trailing}
+          {account ? <AccountButton className="md:hidden" /> : null}
         </div>
       </div>
       {children ? <div className="pb-3">{children}</div> : null}

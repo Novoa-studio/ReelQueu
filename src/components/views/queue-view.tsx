@@ -10,8 +10,6 @@ import { EmptyState } from "@/components/common/empty-state";
 import { ViewModeToggle } from "@/components/common/glass-button";
 import { VideoList } from "@/components/videos/video-list";
 import { SourceFilterBar } from "@/components/videos/source-filter";
-import { WeeklyRecapCard } from "@/components/recap/weekly-recap-card";
-import { AccountButton } from "@/components/auth/account-sheet";
 import { quickAdd } from "@/lib/quick-add";
 import { useLibrary } from "@/lib/store/library";
 import { useUI } from "@/lib/store/ui";
@@ -68,11 +66,11 @@ export function QueueView() {
               : "Aucune vidéo en attente"
         }
         actions={<ViewModeToggle />}
-        trailing={<AccountButton className="md:hidden" />}
+        account
       >
         {status === "ready" && showTodayCount && watchedToday ? (
           // Toute la largeur : « wow, j'en ai déjà regardé beaucoup aujourd'hui ». Mène au bilan de la semaine.
-          <Link href="/recap" className="mb-2.5 flex w-fit max-w-full items-center gap-1.5 text-sm font-medium">
+          <Link href="/library/recap" className="mb-2.5 flex w-fit max-w-full items-center gap-1.5 text-sm font-medium">
             <Eye className="size-4 shrink-0 text-brand" />
             <span className="truncate">
               {pluralize(watchedToday, "contenu regardé aujourd’hui", "contenus regardés aujourd’hui")}
@@ -113,7 +111,6 @@ export function QueueView() {
         ) : null}
       </PageHeader>
       <DemoNotice />
-      <WeeklyRecapCard />
       <VideoList
         videos={shown}
         empty={

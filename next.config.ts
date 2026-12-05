@@ -39,6 +39,10 @@ const nextConfig: NextConfig = {
     REELQUEUE_SUPABASE_URL: supabaseUrl,
     REELQUEUE_SUPABASE_KEY: supabaseKey,
   },
+  async redirects() {
+    // « Ma semaine » vit désormais dans la Bibliothèque.
+    return [{ source: "/recap", destination: "/library/recap", permanent: false }];
+  },
   async headers() {
     return [
       {
