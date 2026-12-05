@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, CloudCheck, Eye, HardDrive, Hourglass, LogOut, Share } from "lucide-react";
+import { CalendarDays, ChevronRight, Clock3, CloudCheck, Eye, HardDrive, Hourglass, LogOut, Share } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
@@ -82,6 +82,22 @@ export function AccountSheet() {
         </span>
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
+      <Link
+        href="/recap"
+        onClick={closeSheet}
+        className="flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-muted"
+      >
+        <span className="flex size-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
+          <CalendarDays className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">Ma semaine</span>
+          <span className="block text-sm text-muted-foreground">
+            Gardé, regardé, laissé filer, et le temps passé dans les apps
+          </span>
+        </span>
+        <ChevronRight className="size-4 text-muted-foreground" />
+      </Link>
       <Settings />
     </ResponsiveSheet>
   );
@@ -93,6 +109,8 @@ function Settings() {
   const setShowMilestones = useUI((s) => s.setShowMilestones);
   const showTodayCount = useUI((s) => s.showTodayCount);
   const setShowTodayCount = useUI((s) => s.setShowTodayCount);
+  const showMirror = useUI((s) => s.showMirror);
+  const setShowMirror = useUI((s) => s.setShowMirror);
   return (
     <section aria-labelledby="settings-title" className="mt-5">
       <h3 id="settings-title" className="px-1 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
@@ -114,6 +132,14 @@ function Settings() {
           description="« X contenus regardés aujourd’hui » dans À regarder."
           checked={showTodayCount}
           onChange={setShowTodayCount}
+        />
+        <SettingRow
+          id="setting-mirror"
+          icon={Clock3}
+          title="Miroir au retour"
+          description="« 14 min sur Instagram, pour un Reel », quand un contenu court s’est prolongé."
+          checked={showMirror}
+          onChange={setShowMirror}
         />
       </div>
       <p className="mt-2 px-1 text-xs text-muted-foreground">Enregistrés sur cet appareil.</p>

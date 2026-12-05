@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { ViewModeToggle } from "@/components/common/glass-button";
 import { VideoList } from "@/components/videos/video-list";
 import { SourceFilterBar } from "@/components/videos/source-filter";
+import { WeeklyRecapCard } from "@/components/recap/weekly-recap-card";
 import { AccountButton } from "@/components/auth/account-sheet";
 import { quickAdd } from "@/lib/quick-add";
 import { useLibrary } from "@/lib/store/library";
@@ -109,6 +110,7 @@ export function QueueView() {
         ) : null}
       </PageHeader>
       <DemoNotice />
+      <WeeklyRecapCard />
       <VideoList
         videos={shown}
         empty={

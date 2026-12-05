@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { Platform } from "@/types";
 
 export type SheetData =
   | { type: "add"; initialUrl?: string }
@@ -37,6 +38,15 @@ export interface ContextMenuState {
   key: number;
 }
 
+/** Miroir au retour : « 14 min sur Instagram pour un Reel ». */
+export interface ReturnMirrorState {
+  awayMs: number;
+  platform: Platform;
+  /** « un Reel », « un Short »… */
+  phrase: string;
+  key: number;
+}
+
 interface UIState {
   /**
    * Dernière feuille demandée. Elle reste renseignée pendant l'animation de
@@ -57,6 +67,9 @@ interface UIState {
   /** Ouvre le menu de l'appui long sur la carte `element`. */
   openContextMenu: (videoId: string, element: HTMLElement) => void;
   closeContextMenu: () => void;
+  mirror: ReturnMirrorState | null;
+  showReturnMirror: (mirror: Omit<ReturnMirrorState, "key">) => void;
+  closeReturnMirror: () => void;
   /** Écran « Bonne pause » (après « Faire une pause » : une app web ne peut pas se fermer). */
   pauseScreen: boolean;
   startPause: () => void;
@@ -69,6 +82,11 @@ interface UIState {
   setShowMilestones: (value: boolean) => void;
   showTodayCount: boolean;
   setShowTodayCount: (value: boolean) => void;
+  showMirror: boolean;
+  setShowMirror: (value: boolean) => void;
+  /** Semaine (lundi, AAAA-MM-JJ) dont la carte « Votre semaine » a été fermée. */
+  recapDismissedWeek: string | null;
+  dismissRecap: (week: string) => void;
   /** Préférences d'affichage, conservées sur l'appareil. */
   queueSort: QueueSort;
   toggleQueueSort: () => void;
@@ -113,8 +131,11 @@ export const useUI = create<UIState>()(
         }));
       },
       closeContextMenu: () => set({ contextMenu: null }),
+      mirror: null,
+      showReturnMirror: (mirror) => set((s) => ({ mirror: { ...mirror, key: (s.mirror?.key ?? 0) + 1 } })),
+      closeReturnMirror: () => set({ mirror: null }),
       pauseScreen: false,
-      startPause: () => set({ pauseScreen: true, cinema: null, sheetOpen: false, contextMenu: null }),
+      startPause: () => set({ pauseScreen: true, cinema: null, sheetOpen: false, contextMenu: null, mirror: null }),
       endPause: () => set({ pauseScreen: false }),
       libraryTab: "seen",
       setLibraryTab: (libraryTab) => set({ libraryTab }),
@@ -122,6 +143,10 @@ export const useUI = create<UIState>()(
       setShowMilestones: (showMilestones) => set({ showMilestones }),
       showTodayCount: true,
       setShowTodayCount: (showTodayCount) => set({ showTodayCount }),
+      showMirror: true,
+      setShowMirror: (showMirror) => set({ showMirror }),
+      recapDismissedWeek: null,
+      dismissRecap: (recapDismissedWeek) => set({ recapDismissedWeek }),
       queueSort: "added_desc",
       toggleQueueSort: () =>
         set((s) => ({ queueSort: s.queueSort === "added_desc" ? "added_asc" : "added_desc" })),
@@ -142,6 +167,8 @@ export const useUI = create<UIState>()(
       partialize: (s) => ({
         showMilestones: s.showMilestones,
         showTodayCount: s.showTodayCount,
+        showMirror: s.showMirror,
+        recapDismissedWeek: s.recapDismissedWeek,
         queueSort: s.queueSort,
         viewMode: s.viewMode,
         demoNoticeDismissed: s.demoNoticeDismissed,

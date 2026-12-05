@@ -41,7 +41,8 @@ export function WatchMilestone() {
       const enabled = useUI.getState().showMilestones;
       if (enabled && count > previous && milestone >= EVERY && previous < milestone && milestone > lastMilestoneToday()) {
         setMilestoneToday(milestone);
-        setShown({ count, time: describeWatchTimeToday() });
+        // Le miroir au retour est déjà affiché : pas un second message par-dessus.
+        if (!useUI.getState().mirror) setShown({ count, time: describeWatchTimeToday() });
       }
       previous = count;
     });

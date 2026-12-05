@@ -9,6 +9,7 @@ import { useUI } from "@/lib/store/ui";
 import { useOnline } from "@/hooks/use-online";
 import { AddVideoSheet } from "@/components/videos/add-video-sheet";
 import { NoteSheet } from "@/components/videos/note-sheet";
+import { ReturnMirror } from "@/components/videos/return-mirror";
 import { CollectionsSheet } from "@/components/videos/collections-sheet";
 import { CollectionFormSheet } from "@/components/collections/collection-form-sheet";
 import { AccountSheet } from "@/components/auth/account-sheet";
@@ -91,6 +92,7 @@ export function ShellRuntime() {
       <CinemaViewer />
       <VideoContextMenu />
       <WatchMilestone />
+      <ReturnMirror />
       <PauseScreen />
     </>
   );
