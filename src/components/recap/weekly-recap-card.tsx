@@ -10,7 +10,7 @@ import { pluralize } from "@/lib/videos";
 import { computeRecap, longShare, recapWeekToShow, weekOf } from "@/lib/weekly-recap";
 
 /**
- * « Ma semaine » : une carte en tête de la file, tous les jours, qui mène au
+ * « Ma semaine » : une carte en tête de la Bibliothèque, tous les jours, qui mène au
  * bilan (la semaine en cours ; le lundi, celle qui vient de finir). La croix
  * la masque jusqu'à la semaine suivante ; le bilan reste aussi accessible
  * depuis le compteur du jour et Compte et réglages.
@@ -41,7 +41,7 @@ export function WeeklyRecapCard() {
 
   return (
     <div className="mb-3 flex items-center gap-3 rounded-2xl bg-card p-3 shadow-card ring-1 ring-border/70 animate-in fade-in-0">
-      <Link href="/recap" className="flex min-w-0 flex-1 items-center gap-3">
+      <Link href="/library/recap" className="flex min-w-0 flex-1 items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground text-background">
           <CalendarDays className="size-5" />
         </span>

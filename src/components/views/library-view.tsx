@@ -7,6 +7,7 @@ import { ViewModeToggle } from "@/components/common/glass-button";
 import { EmptyState } from "@/components/common/empty-state";
 import { SearchField } from "@/components/common/search-field";
 import { VideoList } from "@/components/videos/video-list";
+import { WeeklyRecapCard } from "@/components/recap/weekly-recap-card";
 import { useLibrary } from "@/lib/store/library";
 import { useUI, type LibraryTab } from "@/lib/store/ui";
 import { useNow } from "@/hooks/use-now";
@@ -41,6 +42,7 @@ export function LibraryView() {
       <PageHeader
         title="Bibliothèque"
         actions={<ViewModeToggle />}
+        account
         subtitle={
           status !== "ready"
             ? " "
@@ -71,6 +73,7 @@ export function LibraryView() {
           <SearchField value={query} onChange={setQuery} placeholder="Titre, auteur, plateforme, note…" />
         </div>
       </PageHeader>
+      {query ? null : <WeeklyRecapCard />}
       <VideoList
         videos={results}
         dateMode={tab === "letgo" ? "added" : "viewed"}

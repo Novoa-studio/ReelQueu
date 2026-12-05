@@ -83,7 +83,7 @@ export function AccountSheet() {
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
       <Link
-        href="/recap"
+        href="/library/recap"
         onClick={closeSheet}
         className="flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-muted"
       >

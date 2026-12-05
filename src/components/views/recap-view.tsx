@@ -48,7 +48,7 @@ export function RecapView() {
   return (
     <>
       <PageHeader
-        back={{ href: "/", label: "À regarder" }}
+        back={{ href: "/library", label: "Bibliothèque" }}
         title="Ma semaine"
         subtitle={recap ? `${formatWeek(recap.week)}${offset === 0 ? " · en cours" : ""}` : " "}
         showSearch={false}

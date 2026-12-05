@@ -32,6 +32,7 @@ export function FavoritesView() {
       <PageHeader
         title="Favoris"
         actions={<ViewModeToggle />}
+        account
         subtitle={status === "ready" ? pluralize(favorites.length, "favori", "favoris") : " "}
       >
         <SegmentedControl

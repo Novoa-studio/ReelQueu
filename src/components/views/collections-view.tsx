@@ -44,6 +44,7 @@ export function CollectionsView() {
     <>
       <PageHeader
         title="Collections"
+        account
         subtitle={
           status === "ready" ? pluralize(collections.length, "collection", "collections") : " "
         }
