@@ -99,6 +99,24 @@ export function isLongForm(video: Video): boolean {
   return (video.platform === "youtube" || video.platform === "vimeo") && kind === "video";
 }
 
+/** Contenus courts, faits pour enchaîner : Reels, Shorts, TikTok, publications. */
+export function isShortForm(video: Video): boolean {
+  const { kind } = describeVideo(video);
+  if (kind === "short" || kind === "reel") return true;
+  return kind !== "link" && ["instagram", "tiktok", "facebook", "x"].includes(video.platform);
+}
+
+/** « un Reel », « un Short », « une publication », « une vidéo ». */
+export function contentPhrase(video: Video): string {
+  const { kind } = describeVideo(video);
+  if (kind === "reel") return "un Reel";
+  if (kind === "short") return "un Short";
+  if (kind === "post") return "une publication";
+  if (kind === "episode") return "un épisode";
+  if (kind === "track") return "un titre";
+  return "une vidéo";
+}
+
 /** Filtre de la file : tout, formats longs, ou une source. */
 export type SourceFilter = "all" | "long" | Platform;
 

@@ -3,9 +3,10 @@
 import { toast } from "sonner";
 import type { Video } from "@/types";
 import { useLibrary } from "@/lib/store/library";
-import { describeVideo } from "@/lib/videos";
+import { useUI } from "@/lib/store/ui";
+import { contentPhrase, describeVideo, isShortForm } from "@/lib/videos";
 import { recordOpen } from "@/lib/video-actions";
-import { addWatchTime } from "@/lib/watch-stats";
+import { addWatchTime, recordMirror } from "@/lib/watch-stats";
 
 /**
  * Passage automatique en « Vue » après ouverture d'un lien.
@@ -29,6 +30,13 @@ export const MIN_AWAY_MS = 3000;
 /** Au-delà, une ouverture en attente non résolue est abandonnée. */
 const MAX_PENDING_AGE_MS = 12 * 3600 * 1000;
 const STORAGE_KEY = "reelqueue:pending-opens:v1";
+
+/**
+ * Miroir au retour : un contenu court ouvert, et une absence d'au moins
+ * MIRROR_MIN_MS. Au-delà de MIRROR_MAX_MS, le téléphone a sans doute été posé.
+ */
+export const MIRROR_MIN_MS = 5 * 60_000;
+const MIRROR_MAX_MS = 90 * 60_000;
 
 /** Émis après le passage en « Vue » au retour (detail.ids) : le mode cinéma enchaîne. */
 export const OPENED_VIEWED_EVENT = "reelqueue:opened-viewed";
@@ -120,6 +128,24 @@ async function markOpenedAsViewed(ids: string[]) {
   });
 }
 
+/** Dernière ouverture d'une liste (celle qui a fait quitter tmrw). */
+function latest(pending: PendingOpen[]): PendingOpen {
+  return pending.reduce((a, b) => (b.openedAt > a.openedAt ? b : a));
+}
+
+/**
+ * Temps attribué à l'app ouverte (Instagram, Spotify…), et miroir si un
+ * contenu court s'est prolongé : « 14 min sur Instagram pour un Reel ».
+ */
+function accountForAbsence(away: number, opened: PendingOpen) {
+  const video = useLibrary.getState().videos.find((v) => v.id === opened.videoId);
+  addWatchTime(away, video?.platform ?? "other");
+  if (!video || away < MIRROR_MIN_MS || away > MIRROR_MAX_MS || !isShortForm(video)) return;
+  recordMirror();
+  const ui = useUI.getState();
+  if (ui.showMirror) ui.showReturnMirror({ awayMs: away, platform: video.platform, phrase: contentPhrase(video) });
+}
+
 function onLeave() {
   if (leftAt !== null) return;
   const pending = getPending();
@@ -137,9 +163,8 @@ function onReturn() {
   setPending([]);
   // Retour quasi immédiat : ouverture accidentelle, la vidéo reste à regarder.
   if (away < MIN_AWAY_MS || !pending.length) return;
-  // Temps attribué à l'app ouverte (Instagram, Spotify…), pour le rappel.
-  const opened = useLibrary.getState().videos.find((v) => v.id === pending[0].videoId);
-  addWatchTime(away, opened?.platform ?? "other");
+  // Avant le passage en « Vue » : le miroir prime sur le rappel des 5 contenus.
+  accountForAbsence(away, latest(pending));
   void markOpenedAsViewed(pending.map((p) => p.videoId));
 }
 
@@ -163,7 +188,11 @@ export function resolveStaleOpens() {
       now - p.openedAt <= MAX_PENDING_AGE_MS,
   );
   setPending(pending.filter((p) => p.openedAt >= sessionStartedAt));
-  if (viewed.length) void markOpenedAsViewed(viewed.map((p) => p.videoId));
+  if (!viewed.length) return;
+  // iOS a fermé tmrw pendant l'absence : elle a duré jusqu'à ce relancement.
+  const last = latest(viewed);
+  accountForAbsence(now - (last.leftAt ?? now), last);
+  void markOpenedAsViewed(viewed.map((p) => p.videoId));
 }
 
 /** Branche les écouteurs de visibilité et de focus. Renvoie la fonction de nettoyage. */
