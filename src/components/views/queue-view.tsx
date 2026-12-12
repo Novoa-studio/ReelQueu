@@ -27,7 +27,6 @@ import { useLibrary } from "@/lib/store/library";
 import { useUI } from "@/lib/store/ui";
 import { useNow } from "@/hooks/use-now";
 import { getPlatform } from "@/lib/platforms";
-import { cn } from "@/lib/utils";
 import {
   countSources,
   hasSourceChoice,
@@ -48,7 +47,6 @@ export function QueueView() {
   const toggleSort = useUI((s) => s.toggleQueueSort);
   const openCinema = useUI((s) => s.openCinema);
   const openTriage = useUI((s) => s.openTriage);
-  const grid = useUI((s) => s.viewMode === "grid");
   const now = useNow();
   const showTodayCount = useUI((s) => s.showTodayCount);
 
@@ -126,8 +124,8 @@ export function QueueView() {
                 <Shuffle className="size-[18px]" />
               </button>
             ) : null}
-            {/* Grille : faire le ménage, une carte à la fois (glisser pour garder ou supprimer). */}
-            {grid && shown.length ? (
+            {/* Faire le ménage, une carte à la fois (glisser pour garder ou supprimer). */}
+            {shown.length ? (
               <button
                 type="button"
                 onClick={() => openTriage(shown.map((v) => v.id))}
@@ -142,14 +140,10 @@ export function QueueView() {
               onClick={toggleSort}
               aria-label={`Trier : ${newestFirst ? "plus anciennes" : "plus récentes"} d’abord`}
               title={newestFirst ? "Plus récentes d’abord" : "Plus anciennes d’abord"}
-              className={cn(
-                "glass inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-medium text-foreground/80 transition-transform active:scale-[0.98]",
-                // Grille : icône seule, la place va à « Faire le tri ».
-                grid ? "w-10" : "px-3.5",
-              )}
+              // Icône seule : la place va à « Faire le tri ».
+              className="glass inline-flex size-10 items-center justify-center rounded-full text-foreground/80 transition-transform active:scale-95"
             >
               {newestFirst ? <ArrowDownWideNarrow className="size-4" /> : <ArrowUpNarrowWide className="size-4" />}
-              {grid ? null : newestFirst ? "Plus récentes" : "Plus anciennes"}
             </button>
           </div>
         ) : null}
