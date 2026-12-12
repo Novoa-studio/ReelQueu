@@ -167,18 +167,29 @@ export function isSeen(video: Video): boolean {
 const DAY_MS = 86_400_000;
 
 /**
- * « Laisser filer » : un contenu resté à regarder plus de 30 jours quitte la file
+ * « Laisser filer » : un contenu resté trop longtemps à regarder quitte la file
  * (consultable dans la Bibliothèque, rien n'est supprimé). La liste reste une
  * petite sélection fraîche, pas un stock à écouler. Les favoris ne filent
- * jamais. La même règle (30 jours) est appliquée par add_shared_video (SQL).
- * 30 jours plutôt que 7 : un podcast ou une longue vidéo peut attendre.
+ * jamais. Un format court (Reel, Short, TikTok…) file au bout de 7 jours : s'il
+ * n'a pas été regardé en une semaine, il ne le sera pas. Le reste (podcast,
+ * longue vidéo) peut attendre 30 jours. Même règle dans add_shared_video (SQL).
  */
+export const LET_GO_SHORT_DAYS = 7;
 export const LET_GO_AFTER_DAYS = 30;
+
+export function letGoAfterDays(video: Video): number {
+  return isShortForm(video) ? LET_GO_SHORT_DAYS : LET_GO_AFTER_DAYS;
+}
+
+/** Instant (ms) où le contenu quitte la file s'il n'a pas été regardé. */
+export function letGoAt(video: Video): number {
+  return Date.parse(video.added_at) + letGoAfterDays(video) * DAY_MS;
+}
 
 /** `now` : horloge de useNow (0 avant le montage : rien ne file pendant le prérendu). */
 export function isLetGo(video: Video, now: number): boolean {
   if (!now || video.status !== "pending" || video.is_favorite) return false;
-  return now - Date.parse(video.added_at) > LET_GO_AFTER_DAYS * DAY_MS;
+  return now > letGoAt(video);
 }
 
 /** Regardée (passée en « Vue ») aujourd'hui, jour local. Compte du rappel et de la file. */

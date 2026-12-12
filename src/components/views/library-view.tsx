@@ -11,7 +11,7 @@ import { WeeklyRecapCard } from "@/components/recap/weekly-recap-card";
 import { useLibrary } from "@/lib/store/library";
 import { useUI, type LibraryTab } from "@/lib/store/ui";
 import { useNow } from "@/hooks/use-now";
-import { filterVideos, isLetGo, LET_GO_AFTER_DAYS, pluralize, sortVideos } from "@/lib/videos";
+import { filterVideos, isLetGo, LET_GO_AFTER_DAYS, LET_GO_SHORT_DAYS, pluralize, sortVideos } from "@/lib/videos";
 import { cn } from "@/lib/utils";
 
 export function LibraryView() {
@@ -47,7 +47,7 @@ export function LibraryView() {
           status !== "ready"
             ? " "
             : tab === "letgo"
-              ? `Non regardées depuis plus de ${LET_GO_AFTER_DAYS} jours`
+              ? `Formats courts après ${LET_GO_SHORT_DAYS} jours, le reste après ${LET_GO_AFTER_DAYS}`
               : pluralize(seen.length, "vidéo consultée", "vidéos consultées")
         }
       >
@@ -88,7 +88,7 @@ export function LibraryView() {
             <EmptyState
               icon={Wind}
               title="Rien n’a filé"
-              description={`Les Reels restés plus de ${LET_GO_AFTER_DAYS} jours sans être regardés arrivent ici, sans encombrer la file. Les favoris ne filent jamais.`}
+              description={`Ce qui n’a pas été regardé à temps arrive ici, sans encombrer la file : les formats courts après ${LET_GO_SHORT_DAYS} jours, le reste après ${LET_GO_AFTER_DAYS}. Les favoris ne filent jamais.`}
             />
           ) : (
             <EmptyState

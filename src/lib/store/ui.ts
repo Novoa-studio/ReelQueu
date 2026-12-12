@@ -27,6 +27,12 @@ export interface CinemaState {
   key: number;
 }
 
+/** Mode tri : une carte à la fois, à garder ou supprimer. `ids` est figé à l'ouverture. */
+export interface TriageState {
+  ids: string[];
+  key: number;
+}
+
 /**
  * Menu contextuel de l'appui long : copie figée de la carte (aperçu, comme
  * sur iOS) et sa position à l'écran au moment de l'appui.
@@ -63,6 +69,9 @@ interface UIState {
   cinema: CinemaState | null;
   openCinema: (ids: string[], startId: string) => void;
   closeCinema: () => void;
+  triage: TriageState | null;
+  openTriage: (ids: string[]) => void;
+  closeTriage: () => void;
   contextMenu: ContextMenuState | null;
   /** Ouvre le menu de l'appui long sur la carte `element`. */
   openContextMenu: (videoId: string, element: HTMLElement) => void;
@@ -112,6 +121,9 @@ export const useUI = create<UIState>()(
           sheetOpen: false,
         })),
       closeCinema: () => set({ cinema: null }),
+      triage: null,
+      openTriage: (ids) => set((s) => ({ triage: { ids, key: (s.triage?.key ?? 0) + 1 }, sheetOpen: false })),
+      closeTriage: () => set({ triage: null }),
       contextMenu: null,
       openContextMenu: (videoId, element) => {
         const r = element.getBoundingClientRect();
@@ -135,7 +147,7 @@ export const useUI = create<UIState>()(
       showReturnMirror: (mirror) => set((s) => ({ mirror: { ...mirror, key: (s.mirror?.key ?? 0) + 1 } })),
       closeReturnMirror: () => set({ mirror: null }),
       pauseScreen: false,
-      startPause: () => set({ pauseScreen: true, cinema: null, sheetOpen: false, contextMenu: null, mirror: null }),
+      startPause: () => set({ pauseScreen: true, cinema: null, triage: null, sheetOpen: false, contextMenu: null, mirror: null }),
       endPause: () => set({ pauseScreen: false }),
       libraryTab: "seen",
       setLibraryTab: (libraryTab) => set({ libraryTab }),

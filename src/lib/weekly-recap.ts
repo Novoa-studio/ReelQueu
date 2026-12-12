@@ -1,5 +1,5 @@
 import type { Platform, Video } from "@/types";
-import { isLetGo, isLongForm, isSeen, LET_GO_AFTER_DAYS, PLATFORM_ORDER } from "@/lib/videos";
+import { isLetGo, isLongForm, isSeen, letGoAt, PLATFORM_ORDER } from "@/lib/videos";
 import { dayKey, statsBetween } from "@/lib/watch-stats";
 
 /**
@@ -75,9 +75,9 @@ export function computeRecap(videos: Video[], week: Week, now: number): WeeklyRe
       if (isLongForm(video)) long += 1;
       byDay[(new Date(video.viewed_at).getDay() + 6) % 7] += 1;
     }
-    // Laissée filer pendant la semaine : ses 30 jours se sont écoulés dedans.
+    // Laissée filer pendant la semaine : son délai (7 ou 30 jours) a expiré dedans.
     if (isLetGo(video, now)) {
-      const at = Date.parse(video.added_at) + LET_GO_AFTER_DAYS * DAY_MS;
+      const at = letGoAt(video);
       if (at >= week.start && at < week.end) letGo += 1;
     }
   }
