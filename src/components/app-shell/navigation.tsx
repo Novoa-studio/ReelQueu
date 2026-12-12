@@ -22,7 +22,7 @@ import { Logo } from "./logo";
  * barre, sans onglet actif, pour que la coque reste prérendue.
  */
 
-/** Taille de la file « À regarder » (sans les Reels laissés filer). */
+/** Taille de la file « À regarder » (sans les contenus laissés filer). */
 function usePendingCount() {
   const now = useNow();
   return useLibrary((s) => (s.status === "ready" ? s.videos.filter((v) => isQueued(v, now)).length : null));

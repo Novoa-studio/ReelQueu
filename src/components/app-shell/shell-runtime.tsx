@@ -14,6 +14,7 @@ import { CollectionsSheet } from "@/components/videos/collections-sheet";
 import { CollectionFormSheet } from "@/components/collections/collection-form-sheet";
 import { AccountSheet } from "@/components/auth/account-sheet";
 import { CinemaViewer } from "@/components/videos/cinema-viewer";
+import { TriageViewer } from "@/components/videos/triage-viewer";
 import { VideoContextMenu } from "@/components/videos/video-context-menu";
 import { WatchMilestone } from "@/components/videos/watch-milestone";
 import { PauseScreen } from "./pause-screen";
@@ -90,6 +91,7 @@ export function ShellRuntime() {
       <CollectionFormSheet />
       <AccountSheet />
       <CinemaViewer />
+      <TriageViewer />
       <VideoContextMenu />
       <WatchMilestone />
       <ReturnMirror />
